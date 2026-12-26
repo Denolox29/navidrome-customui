@@ -40,7 +40,8 @@
         "tags": "Additional Tags",
         "mappedTags": "Mapped tags",
         "rawTags": "Raw tags",
-        "missing": "Missing"
+        "missing": "Missing",
+        "affinity": "Fits your taste"
       },
       "actions": {
         "addToQueue": "Play Later",
@@ -51,7 +52,12 @@
         "download": "Download",
         "playNext": "Play Next",
         "info": "Get Info",
-        "instantMix": "Instant Mix"
+        "instantMix": "Instant Mix",
+        "sortRandom": "Random order",
+        "goToAlbum": "Go to album",
+        "goToArtist": "Go to artist",
+        "removeFromQueue": "Remove from queue",
+        "removeFromPlaylist": "Remove from this playlist"
       }
     },
     "album": {
@@ -95,7 +101,7 @@
         "addToPlaylist": "Add to Playlist",
         "download": "Download",
         "info": "Get Info",
-        "refresh": "Refresh Metadata"
+        "refresh": "Reload Images and Info"
       },
       "lists": {
         "all": "All",
@@ -245,23 +251,69 @@
         "path": "Import from",
         "starred": "Favourite"
       },
+      "smart": {
+        "name": "Smart playlist",
+        "match": "Match",
+        "matchAll": "All rules match",
+        "matchAny": "Any rule matches",
+        "field": "Field",
+        "operator": "Condition",
+        "value": "Value",
+        "days": "days",
+        "addRule": "Add rule",
+        "sort": "Sort by",
+        "limit": "Max. songs",
+        "random": "Random",
+        "incomplete": "Add at least one rule and fill in every value",
+        "advanced": "These rules are too complex for this editor. They stay as they are:",
+        "fromFile": "These rules come from a file that is imported automatically. Change them there:",
+        "operators": {
+          "is": "is",
+          "isNot": "is not",
+          "gt": "greater than",
+          "lt": "less than",
+          "inTheRange": "between",
+          "contains": "contains",
+          "notContains": "does not contain",
+          "startsWith": "starts with",
+          "endsWith": "ends with",
+          "inTheLast": "in the last",
+          "notInTheLast": "not in the last",
+          "before": "before",
+          "after": "after"
+        },
+        "presets": {
+          "discover": "Discover new music",
+          "topRated": "Top rated",
+          "rediscover": "Rediscover favourites",
+          "mostPlayed": "Most played",
+          "recentlyAdded": "Recently added",
+          "neverPlayed": "Never played",
+          "unrated": "Played but not rated"
+        },
+        "fill": "Fill it with",
+        "empty": "Nothing, I choose the songs",
+        "emptyHint": "Add songs with a right-click, or drag them onto the playlist in the sidebar.",
+        "presetHint": "The songs update by themselves. You can change the rules later.",
+        "discoverHint": "Songs you have not heard yet, from genres and artists you rated, loved or played.",
+        "ownRules": "Own rules"
+      },
       "actions": {
-        "selectPlaylist": "Select a playlist:",
         "addNewPlaylist": "Create \"%{name}\"",
         "export": "Export",
         "saveQueue": "Save Queue to Playlist",
         "makePublic": "Make Public",
         "makePrivate": "Make Private",
-        "searchOrCreate": "Search playlists or type to create new...",
-        "pressEnterToCreate": "Press Enter to create new playlist",
-        "removeFromSelection": "Remove from selection"
+        "searchOrCreate": "Search, or type a new name",
+        "new": "New playlist"
       },
       "message": {
         "duplicate_song": "Add duplicated songs",
+        "songRemoved": "Removed from playlist",
         "song_exist": "There are duplicates being added to the playlist. Would you like to add the duplicates or skip them?",
-        "noPlaylistsFound": "No playlists found",
-        "noPlaylists": "No playlists available"
-      }
+        "typeToCreate": "No playlist yet. Type a name to create one."
+      },
+      "songCount": "%{smart_count} song |||| %{smart_count} songs"
     },
     "radio": {
       "name": "Radio |||| Radios",
@@ -716,7 +768,26 @@
     "playlists": "Playlists",
     "onlyFavourites": "Only show favourites",
     "sharedPlaylists": "Shared Playlists",
-    "about": "About"
+    "about": "About",
+    "home": "Home",
+    "history": "History",
+    "historyEmpty": "Songs you listen to show up here, also from other apps that report plays.",
+    "autoplay": {
+      "name": "After the last song",
+      "similar": "Play similar songs",
+      "random": "Play random songs",
+      "off": "Stop"
+    },
+    "darkMode": "Dark mode",
+    "lightMode": "Light mode",
+    "loadMore": "Load more",
+    "search": "Search songs, albums and artists",
+    "noResults": "Nothing found for \"%{text}\"",
+    "showAll": "Show all",
+    "managePlaylists": "All playlists",
+    "randomSongs": "All songs in random order",
+    "favouriteSongs": "Favourite songs",
+    "randomAlbums": "Random albums"
   },
   "player": {
     "playListsText": "Play Queue",
@@ -736,6 +807,8 @@
     "removeAudioListsText": "Delete audio lists",
     "clickToDeleteText": "Click to delete %{name}",
     "emptyLyricText": "No lyrics",
+    "seekText": "Position",
+    "reorderText": "Drag to reorder, or use the up and down arrow keys",
     "playModeText": {
       "order": "In order",
       "orderLoop": "Repeat",

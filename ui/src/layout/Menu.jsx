@@ -5,9 +5,9 @@ import clsx from 'clsx'
 import { useTranslate, MenuItemLink, getResources } from 'react-admin'
 import ViewListIcon from '@material-ui/icons/ViewList'
 import AlbumIcon from '@material-ui/icons/Album'
-import SubMenu from './SubMenu'
+import HistoryIcon from '@material-ui/icons/History'
+import HomeIcon from '@material-ui/icons/Home'
 import { humanize, pluralize } from 'inflection'
-import albumLists from '../album/albumLists'
 import PlaylistsSubMenu from './PlaylistsSubMenu'
 import LibrarySelector from '../common/LibrarySelector'
 import config from '../config'
@@ -31,6 +31,7 @@ const useStyles = makeStyles((theme) => ({
   active: {
     color: theme.palette.text.primary,
     fontWeight: 'bold',
+    '& svg': { color: theme.palette.primary.main },
   },
 }))
 
@@ -55,14 +56,9 @@ const Menu = ({ dense = false }) => {
 
   // TODO State is not persisted in mobile when you close the sidebar menu. Move to redux?
   const [state, setState] = useState({
-    menuAlbumList: true,
     menuPlaylists: true,
     menuSharedPlaylists: true,
   })
-
-  const handleToggle = (menu) => {
-    setState((state) => ({ ...state, [menu]: !state[menu] }))
-  }
 
   const renderResourceMenuItemLink = (resource) => (
     <MenuItemLink
@@ -76,32 +72,6 @@ const Menu = ({ dense = false }) => {
     />
   )
 
-  const renderAlbumMenuItemLink = (type, al) => {
-    const resource = resources.find((r) => r.name === 'album')
-    if (!resource) {
-      return null
-    }
-
-    const albumListAddress = `/album/${type}`
-
-    const name = translate(`resources.album.lists.${type || 'default'}`, {
-      _: translatedResourceName(resource, translate),
-    })
-
-    return (
-      <MenuItemLink
-        key={albumListAddress}
-        to={albumListAddress}
-        activeClassName={classes.active}
-        primaryText={name}
-        leftIcon={al.icon || <ViewListIcon />}
-        sidebarIsOpen={open}
-        dense={dense}
-        exact
-      />
-    )
-  }
-
   const subItems = (subMenu) => (resource) =>
     resource.hasList && resource.options && resource.options.subMenu === subMenu
 
@@ -113,19 +83,32 @@ const Menu = ({ dense = false }) => {
       })}
     >
       {open && <LibrarySelector />}
-      <SubMenu
-        handleToggle={() => handleToggle('menuAlbumList')}
-        isOpen={state.menuAlbumList}
+      <MenuItemLink
+        to="/home"
+        activeClassName={classes.active}
+        primaryText={translate('menu.home')}
+        leftIcon={<HomeIcon />}
         sidebarIsOpen={open}
-        name="menu.albumList"
-        icon={<AlbumIcon />}
         dense={dense}
-      >
-        {Object.keys(albumLists).map((type) =>
-          renderAlbumMenuItemLink(type, albumLists[type]),
-        )}
-      </SubMenu>
+      />
+      <MenuItemLink
+        to="/album/all"
+        isActive={(_, location) => location.pathname.startsWith('/album')}
+        activeClassName={classes.active}
+        primaryText={translate('menu.albumList')}
+        leftIcon={<AlbumIcon />}
+        sidebarIsOpen={open}
+        dense={dense}
+      />
       {resources.filter(subItems(undefined)).map(renderResourceMenuItemLink)}
+      <MenuItemLink
+        to="/history"
+        activeClassName={classes.active}
+        primaryText={translate('menu.history')}
+        leftIcon={<HistoryIcon />}
+        sidebarIsOpen={open}
+        dense={dense}
+      />
       {config.devSidebarPlaylists && open ? (
         <>
           <Divider />

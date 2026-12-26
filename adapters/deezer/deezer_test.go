@@ -91,6 +91,21 @@ var _ = Describe("deezerAgent", func() {
 			Expect(artist.ID).To(Equal(2))
 		})
 
+		It("prefers the most fans over the same upper and lower case", func() {
+			httpClient.mock("https://api.deezer.com/search/artist", http.Response{
+				StatusCode: http.StatusOK,
+				Body: io.NopCloser(bytes.NewBufferString(`{"data":[
+					{"id":413098611,"name":"twenty one pilots","nb_fan":6},
+					{"id":647650,"name":"Twenty One Pilots","nb_fan":5032826}
+				],"total":2}`)),
+			})
+
+			artist, err := agent.searchArtist(ctx, "twenty one pilots")
+
+			Expect(err).ToNot(HaveOccurred())
+			Expect(artist.ID).To(Equal(647650))
+		})
+
 		// The artwork worker settles an artist as "no image" on agents.ErrNotFound, so a throttled
 		// lookup reaching that here would record a permanent absence.
 		It("surfaces an exhausted quota instead of reporting the artist as not found", func() {

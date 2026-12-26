@@ -1,7 +1,7 @@
 import React from 'react'
-import { render, fireEvent, screen } from '@testing-library/react'
+import { cleanup, render, fireEvent, screen } from '@testing-library/react'
 import { TestContext } from 'ra-test'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest'
 import { ThemeProvider, createTheme } from '@material-ui/core/styles'
 import { AlbumContextMenu, ArtistContextMenu } from './ContextMenus'
 
@@ -10,9 +10,8 @@ vi.mock('react-redux', () => ({ useDispatch: () => mockDispatch }))
 
 const { mockConfig } = vi.hoisted(() => ({
   mockConfig: {
-    enableSharing: true,
-    enableDownloads: true,
     enableFavourites: false,
+    variousArtistsId: 'various',
   },
 }))
 vi.mock('../config', () => ({ default: mockConfig }))
@@ -50,40 +49,38 @@ describe('ContextMenus', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    mockConfig.enableSharing = true
-    mockConfig.enableDownloads = true
     mockPermissions.value = 'admin'
   })
 
-  describe('ArtistContextMenu', () => {
-    const withAlbumArtist = {
-      id: 'ar1',
-      name: 'Artist',
-      stats: { albumartist: { songCount: 3, albumCount: 1, size: 1024 } },
-    }
-
-    it('shows the album-artist size on the download item', () => {
-      renderMenu(ArtistContextMenu, withAlbumArtist)
-      expect(screen.getByText('ra.action.download (1 KB)')).toBeInTheDocument()
+  describe('go to artist', () => {
+    const album = { id: 'al1', name: 'Album', albumArtistId: 'ar1' }
+    const label = 'resources.song.actions.goToArtist'
+    afterEach(() => {
+      window.location.hash = ''
     })
 
-    it('hides download and share for artists with no album-artist content', () => {
-      renderMenu(ArtistContextMenu, { id: 'ar1', name: 'Artist', stats: {} })
-      expect(screen.queryByText(/ra\.action\.download/)).not.toBeInTheDocument()
-      expect(screen.queryByText('ra.action.share')).not.toBeInTheDocument()
+    it('is on the album menu', () => {
+      renderMenu(AlbumContextMenu, album)
+      expect(screen.getByText(label)).toBeInTheDocument()
+    })
+
+    it('is hidden on the page of that artist and for various artists', () => {
+      window.location.hash = '#/artist/ar1/show'
+      renderMenu(AlbumContextMenu, album)
+      expect(screen.queryByText(label)).not.toBeInTheDocument()
+      cleanup()
+      renderMenu(AlbumContextMenu, { ...album, albumArtistId: 'various' })
+      expect(screen.queryByText(label)).not.toBeInTheDocument()
     })
   })
 
-  describe('AlbumContextMenu', () => {
-    it('uses the total size on the album download item', () => {
-      renderMenu(AlbumContextMenu, {
-        id: 'al1',
-        name: 'Album',
-        duration: 100,
-        size: 1024 * 1024,
-      })
-      expect(screen.getByText('ra.action.download (1 MB)')).toBeInTheDocument()
-    })
+  it('opens the info of the album', () => {
+    const album = { id: 'al1', name: 'Album' }
+    renderMenu(AlbumContextMenu, album)
+    fireEvent.click(screen.getByText('resources.album.actions.info'))
+    expect(mockDispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ record: album }),
+    )
   })
 
   describe('refresh metadata', () => {

@@ -1,62 +1,20 @@
-import stylesheet from './light.css.js'
+import { modernTheme } from './modern'
 
-export default {
+// The amber of the dark theme cannot be read on white, so the accent is a deeper orange here.
+export default modernTheme({
   themeName: 'Light',
-  palette: {
-    secondary: {
-      light: '#5f5fc4',
-      dark: '#001064',
-      main: '#3f51b5',
-      contrastText: '#fff',
-    },
-  },
-  overrides: {
-    MuiFilledInput: {
-      root: {
-        backgroundColor: 'rgba(0, 0, 0, 0.04)',
-        '&$disabled': {
-          backgroundColor: 'rgba(0, 0, 0, 0.04)',
-        },
-      },
-    },
-    NDLogin: {
-      main: {
-        '& .MuiFormLabel-root': {
-          color: '#000000',
-        },
-        '& .MuiFormLabel-root.Mui-focused': {
-          color: '#0085ff',
-        },
-        '& .MuiFormLabel-root.Mui-error': {
-          color: '#f44336',
-        },
-        '& .MuiInput-underline:after': {
-          borderBottom: '2px solid #0085ff',
-        },
-      },
-      card: {
-        minWidth: 300,
-        marginTop: '6em',
-        backgroundColor: '#ffffffe6',
-      },
-      avatar: {},
-      icon: {},
-      button: {
-        boxShadow: '3px 3px 5px #000000a3',
-      },
-      systemNameLink: {
-        color: '#0085ff',
-      },
-    },
-    NDMobileArtistDetails: {
-      bgContainer: {
-        background:
-          'linear-gradient(to bottom, rgb(255 255 255 / 51%), rgb(250 250 250))!important',
-      },
-    },
-  },
-  player: {
-    theme: 'light',
-    stylesheet,
-  },
-}
+  type: 'light',
+  accent: '#b45309',
+  accentHover: '#964407',
+  onAccent: '#ffffff',
+  shell: '#e6e6eb',
+  panel: '#ffffff',
+  raised: '#f0f0f4',
+  popup: '#ffffff',
+  chip: '#e6e6eb',
+  chipHover: '#d6d6de',
+  text: '#17171c',
+  muted: '#5b5b68',
+  scrollbar: '#b4b4c0',
+  shadow: 'rgba(23, 23, 28, 0.25)',
+})

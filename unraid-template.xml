@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>navidrome-test</Name>
+  <Repository>ghcr.io/denolox29/navidrome-customui:latest</Repository>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Overview>Navidrome-Fork mit neuem Player, Bewertungen und Editor für intelligente Wiedergabelisten. Läuft getrennt vom normalen Navidrome.</Overview>
+  <WebUI>http://[IP]:[PORT:4533]/</WebUI>
+  <Icon>https://raw.githubusercontent.com/Denolox29/navidrome-customui/modern-player/resources/logo-192x192.png</Icon>
+  <ExtraParams>--user 99:100</ExtraParams>
+  <Config Name="WebUI-Port" Target="4533" Default="4534" Mode="tcp" Type="Port" Display="always" Required="true">4534</Config>
+  <Config Name="Daten (eigener Ordner, nicht der des alten Servers)" Target="/data" Default="/mnt/user/appdata/navidrome-test" Mode="rw" Type="Path" Display="always" Required="true">/mnt/user/appdata/navidrome-test</Config>
+  <Config Name="Musik (nur lesen)" Target="/music" Default="" Mode="ro" Type="Path" Display="always" Required="true"></Config>
+  <Config Name="Zeitzone" Target="TZ" Default="Europe/Berlin" Mode="" Type="Variable" Display="advanced" Required="false">Europe/Berlin</Config>
+</Container>

@@ -55,10 +55,10 @@ export const playSimilar = async (dispatch, notify, id, options = {}) => {
     songs = shuffleArray(songs)
   }
 
-  // If no similar songs found and no seed, show warning
-  if (!songs.length && !seedRecord) {
+  // Without similar songs only the seed is left to play
+  if (!songs.length) {
     notify('message.noSimilarSongsFound', 'warning')
-    return
+    if (!seedRecord) return
   }
 
   const { songData, ids } = processSongsForPlayback(songs)

@@ -8,6 +8,7 @@ import PlayingLight from '../icons/playing-light.gif'
 import PlayingDark from '../icons/playing-dark.gif'
 import PausedLight from '../icons/paused-light.png'
 import PausedDark from '../icons/paused-dark.png'
+import { CoverThumb } from './CoverThumb'
 
 const useStyles = makeStyles({
   icon: {
@@ -21,12 +22,17 @@ const useStyles = makeStyles({
   text: {
     verticalAlign: 'text-top',
   },
+  withCover: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 12,
+  },
   subtitle: {
     opacity: 0.5,
   },
 })
 
-export const SongTitleField = ({ showTrackNumbers, ...props }) => {
+export const SongTitleField = ({ showTrackNumbers, showCover, ...props }) => {
   const theme = useTheme()
   const classes = useStyles()
   const { record } = props
@@ -70,7 +76,7 @@ export const SongTitleField = ({ showTrackNumbers, ...props }) => {
     )
   }
 
-  return (
+  const title = (
     <>
       {isCurrent && <Icon />}
       <FunctionField
@@ -81,11 +87,21 @@ export const SongTitleField = ({ showTrackNumbers, ...props }) => {
       />
     </>
   )
+
+  return showCover ? (
+    <span className={classes.withCover}>
+      <CoverThumb record={record} />
+      <span>{title}</span>
+    </span>
+  ) : (
+    title
+  )
 }
 
 SongTitleField.propTypes = {
   record: PropTypes.object,
   showTrackNumbers: PropTypes.bool,
+  showCover: PropTypes.bool,
 }
 
 SongTitleField.defaultProps = {

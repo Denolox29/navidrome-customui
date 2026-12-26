@@ -58,6 +58,8 @@ const SubMenu = ({
   dense,
   onAction,
   actionIcon,
+  actionTitle,
+  extraActions,
   onSecondaryAction,
   secondaryActionIcon,
   secondaryActionTitle,
@@ -100,6 +102,7 @@ const SubMenu = ({
         >
           {translate(name)}
         </Typography>
+        {sidebarIsOpen && extraActions}
         {onSecondaryAction && sidebarIsOpen && (
           <IconButton
             size={'small'}
@@ -116,7 +119,8 @@ const SubMenu = ({
         {onAction && sidebarIsOpen && (
           <IconButton
             size={'small'}
-            className={isDesktop ? classes.actionIcon : null}
+            title={actionTitle}
+            aria-label={actionTitle}
             onClick={handleOnClick}
           >
             {actionIcon}

@@ -2,12 +2,22 @@ import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { describe, it, beforeEach, vi } from 'vitest'
 import { Provider } from 'react-redux'
+import { createTheme, ThemeProvider } from '@material-ui/core/styles'
 import { createStore, combineReducers } from 'redux'
 import { activityReducer } from '../reducers'
 import AppBar from './AppBar'
 import config from '../config'
 
 let store
+
+const renderAppBar = () =>
+  render(
+    <Provider store={store}>
+      <ThemeProvider theme={createTheme()}>
+        <AppBar />
+      </ThemeProvider>
+    </Provider>,
+  )
 
 const mocks = vi.hoisted(() => ({ resources: [] }))
 
@@ -19,6 +29,9 @@ vi.mock('react-admin', () => ({
   getResources: () => mocks.resources,
 }))
 
+vi.mock('../search/SearchBox', () => ({
+  default: () => <div />,
+}))
 vi.mock('./NowPlayingPanel', () => ({
   default: () => <div data-testid="now-playing-panel" />,
 }))
@@ -51,40 +64,24 @@ describe('<AppBar />', () => {
   })
 
   it('renders NowPlayingPanel when enabled', () => {
-    render(
-      <Provider store={store}>
-        <AppBar />
-      </Provider>,
-    )
+    renderAppBar()
     expect(screen.getByTestId('now-playing-panel')).toBeInTheDocument()
   })
 
   it('hides NowPlayingPanel when disabled', () => {
     config.enableNowPlaying = false
-    render(
-      <Provider store={store}>
-        <AppBar />
-      </Provider>,
-    )
+    renderAppBar()
     expect(screen.queryByTestId('now-playing-panel')).toBeNull()
   })
 
   it('shows the Quick Connect menu item when enabled', () => {
     config.enableQuickConnect = true
-    render(
-      <Provider store={store}>
-        <AppBar />
-      </Provider>,
-    )
+    renderAppBar()
     expect(screen.queryAllByText('menu.quickConnect.name')).not.toHaveLength(0)
   })
 
   it('hides the Quick Connect menu item when disabled', () => {
-    render(
-      <Provider store={store}>
-        <AppBar />
-      </Provider>,
-    )
+    renderAppBar()
     expect(screen.queryAllByText('menu.quickConnect.name')).toHaveLength(0)
     expect(screen.queryAllByText('menu.about')).not.toHaveLength(0)
   })
@@ -98,11 +95,7 @@ describe('<AppBar />', () => {
       },
       { name: 'transcoding', hasList: true, options: { subMenu: 'settings' } },
     ]
-    render(
-      <Provider store={store}>
-        <AppBar />
-      </Provider>,
-    )
+    renderAppBar()
     expect(screen.getByText('resources.player.menuName')).toBeInTheDocument()
     expect(screen.getByText('resources.transcoding.name')).toBeInTheDocument()
   })

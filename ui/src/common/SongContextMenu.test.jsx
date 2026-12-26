@@ -64,7 +64,7 @@ describe('SongContextMenu', () => {
         <SongContextMenu record={{ id: 'song1', size: 1 }} resource="song" />
       </TestContext>,
     )
-    fireEvent.click(screen.getAllByRole('button')[1])
+    fireEvent.click(screen.getAllByRole('button')[2])
     await waitFor(() =>
       screen.getByText(/resources\.song\.actions\.showInPlaylist/),
     )
@@ -87,7 +87,7 @@ describe('SongContextMenu', () => {
     )
 
     // Open main menu
-    fireEvent.click(screen.getAllByRole('button')[1])
+    fireEvent.click(screen.getAllByRole('button')[2])
     await waitFor(() =>
       screen.getByText(/resources\.song\.actions\.showInPlaylist/),
     )
@@ -104,26 +104,62 @@ describe('SongContextMenu', () => {
     expect(mockOnClick).not.toHaveBeenCalled()
   })
 
-  it('does nothing when "Show in Playlist" is disabled', async () => {
+  it('hides "Show in Playlist" when the song is in none', async () => {
     getPlaylistsMock.mockResolvedValue({ data: [] })
-    const mockOnClick = vi.fn()
     render(
       <TestContext>
-        <div onClick={mockOnClick}>
-          <SongContextMenu record={{ id: 'song1', size: 1 }} resource="song" />
-        </div>
+        <SongContextMenu record={{ id: 'song1', size: 1 }} resource="song" />
       </TestContext>,
     )
+    fireEvent.click(screen.getAllByRole('button')[2])
+    await waitFor(() => expect(getPlaylistsMock).toHaveBeenCalled())
+    expect(
+      screen.queryByText(/resources\.song\.actions\.showInPlaylist/),
+    ).not.toBeInTheDocument()
+  })
 
-    fireEvent.click(screen.getAllByRole('button')[1])
-    await waitFor(() =>
-      screen.getByText(/resources\.song\.actions\.showInPlaylist/),
+  it('offers "Remove from playlist" only where the list allows it', () => {
+    const record = { id: '3', mediaFileId: 'song1' }
+    const onRemove = vi.fn()
+    const label = 'resources.song.actions.removeFromPlaylist'
+    const { rerender } = render(
+      <TestContext>
+        <SongContextMenu record={record} />
+      </TestContext>,
     )
+    fireEvent.click(screen.getAllByRole('button')[2])
+    expect(screen.queryByText(label)).not.toBeInTheDocument()
+    rerender(
+      <TestContext>
+        <SongContextMenu record={record} onRemoveFromPlaylist={onRemove} />
+      </TestContext>,
+    )
+    fireEvent.click(screen.getByText(label))
+    expect(onRemove).toHaveBeenCalledWith(record)
+  })
 
-    fireEvent.click(
-      screen.getByText(/resources\.song\.actions\.showInPlaylist/),
+  it('works on the queue instead of replacing it', () => {
+    const playerMenu = {
+      menuProps: { open: true },
+      onPlay: vi.fn(),
+      onRemove: vi.fn(),
+      onClose: vi.fn(),
+    }
+    render(
+      <TestContext>
+        <SongContextMenu record={{ id: 'song1' }} playerMenu={playerMenu} />
+      </TestContext>,
     )
-    expect(mockOnClick).not.toHaveBeenCalled()
+    const action = (name) =>
+      screen.queryByText(`resources.song.actions.${name}`)
+    expect(action('addToQueue')).not.toBeInTheDocument()
+    expect(action('playNext')).not.toBeInTheDocument()
+    fireEvent.click(action('playNow'))
+    expect(playerMenu.onPlay).toHaveBeenCalled()
+    expect(playerMenu.onClose).toHaveBeenCalled()
+    expect(mockDispatch).not.toHaveBeenCalled()
+    fireEvent.click(action('removeFromQueue'))
+    expect(playerMenu.onRemove).toHaveBeenCalled()
   })
 
   describe('Instant Mix action', () => {
@@ -135,7 +171,7 @@ describe('SongContextMenu', () => {
         </TestContext>,
       )
 
-      fireEvent.click(screen.getAllByRole('button')[1])
+      fireEvent.click(screen.getAllByRole('button')[2])
       await waitFor(() =>
         screen.getByText(/resources\.song\.actions\.instantMix/),
       )
@@ -174,7 +210,7 @@ describe('SongContextMenu', () => {
         </TestContext>,
       )
 
-      fireEvent.click(screen.getAllByRole('button')[1])
+      fireEvent.click(screen.getAllByRole('button')[2])
       await waitFor(() =>
         screen.getByText(/resources\.song\.actions\.instantMix/),
       )

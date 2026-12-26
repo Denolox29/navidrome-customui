@@ -4,6 +4,10 @@ export const SET_OMITTED_FIELDS = 'SET_OMITTED_FIELDS'
 export const SET_SIDEBAR_PLAYLISTS_FAVOURITES =
   'SET_SIDEBAR_PLAYLISTS_FAVOURITES'
 
+export const SET_AUTOPLAY = 'SET_AUTOPLAY'
+
+export const setAutoplay = (data) => ({ type: SET_AUTOPLAY, data })
+
 export const setNotificationsState = (enabled) => ({
   type: SET_NOTIFICATIONS_STATE,
   data: enabled,

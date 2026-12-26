@@ -9,50 +9,44 @@ import {
   screen,
 } from '@testing-library/react'
 import { AddToPlaylistDialog } from './AddToPlaylistDialog'
+import { addToPlaylistDialogReducer } from '../reducers'
 import { describe, beforeAll, afterEach, it, expect, vi } from 'vitest'
 
-const mockData = [
-  { id: 'sample-id1', name: 'sample playlist 1', ownerId: 'admin' },
-  { id: 'sample-id2', name: 'sample playlist 2', ownerId: 'admin' },
+const playlists = [
+  { id: 'pl-1', name: 'Rock', ownerId: 'admin' },
+  { id: 'pl-2', name: 'Jazz', ownerId: 'admin' },
+  { id: 'pl-3', name: 'Rock of others', ownerId: 'someone' },
+  { id: 'pl-4', name: 'Smart Rock', ownerId: 'admin', rules: {} },
 ]
-const mockIndexedData = {
-  'sample-id1': {
-    id: 'sample-id1',
-    name: 'sample playlist 1',
-    ownerId: 'admin',
-  },
-  'sample-id2': {
-    id: 'sample-id2',
-    name: 'sample playlist 2',
-    ownerId: 'admin',
-  },
-}
 const selectedIds = ['song-1', 'song-2']
 
-const createTestUtils = (mockDataProvider) =>
+const setup = (tracks = []) => {
+  const onSuccess = vi.fn()
+  const dataProvider = {
+    getList: vi
+      .fn()
+      .mockResolvedValue({ data: playlists, total: playlists.length }),
+    create: vi.fn().mockResolvedValue({ data: { id: 'new-id', name: 'New' } }),
+    getPlaylistTracks: vi.fn().mockResolvedValue({ data: tracks }),
+  }
   render(
-    <DataProviderContext.Provider value={mockDataProvider}>
+    <DataProviderContext.Provider value={dataProvider}>
       <TestContext
+        enableReducers
+        customReducers={{ addToPlaylistDialog: addToPlaylistDialogReducer }}
         initialState={{
           addToPlaylistDialog: {
             open: true,
             duplicateSong: false,
-            selectedIds: selectedIds,
+            selectedIds,
+            onSuccess,
           },
           admin: {
-            ui: { optimistic: false },
             resources: {
               playlist: {
-                data: mockIndexedData,
-                list: {
-                  cachedRequests: {
-                    '{"pagination":{"page":1,"perPage":-1},"sort":{"field":"name","order":"ASC"},"filter":{"smart":false}}':
-                      {
-                        ids: ['sample-id1', 'sample-id2'],
-                        total: 2,
-                      },
-                  },
-                },
+                props: { name: 'playlist' },
+                data: {},
+                list: { cachedRequests: {}, params: {}, ids: [] },
               },
             },
           },
@@ -62,131 +56,61 @@ const createTestUtils = (mockDataProvider) =>
       </TestContext>
     </DataProviderContext.Provider>,
   )
+  const added = (playlistId, ids) =>
+    waitFor(() =>
+      expect(dataProvider.create).toHaveBeenCalledWith('playlistTrack', {
+        data: { ids },
+        filter: { playlist_id: playlistId },
+      }),
+    )
+  return { dataProvider, onSuccess, added }
+}
 
 describe('AddToPlaylistDialog', () => {
   beforeAll(() => localStorage.setItem('userId', 'admin'))
   afterEach(cleanup)
 
-  it('adds distinct songs to already existing playlists', async () => {
-    const mockDataProvider = {
-      getList: vi
-        .fn()
-        .mockResolvedValue({ data: mockData, total: mockData.length }),
-      getOne: vi.fn().mockResolvedValue({ data: { id: 'song-3' }, total: 1 }),
-      create: vi.fn().mockResolvedValue({
-        data: { id: 'created-id', name: 'created-name' },
-      }),
-      getPlaylistTracks: vi.fn().mockResolvedValue({ data: [] }),
-    }
+  it('adds the songs with one click on a playlist', async () => {
+    const { onSuccess, added } = setup()
+    fireEvent.click(await screen.findByText('Rock'))
+    await added('pl-1', selectedIds)
+    await waitFor(() => expect(onSuccess).toHaveBeenCalled())
+  })
 
-    createTestUtils(mockDataProvider)
+  it('offers only playlists whose songs the user can change', async () => {
+    setup()
+    await screen.findByText('Jazz')
+    expect(screen.queryByText('Rock of others')).toBeNull()
+    expect(screen.queryByText('Smart Rock')).toBeNull()
+  })
 
-    // Filter to see sample playlists
-    let textBox = screen.getByRole('textbox')
-    fireEvent.change(textBox, { target: { value: 'sample' } })
-
-    // Click on first playlist
-    const firstPlaylist = screen.getByText('sample playlist 1')
-    fireEvent.click(firstPlaylist)
-
-    // Click on second playlist
-    const secondPlaylist = screen.getByText('sample playlist 2')
-    fireEvent.click(secondPlaylist)
-
-    await waitFor(() => {
-      expect(screen.getByTestId('playlist-add')).not.toBeDisabled()
-    })
-    expect(
-      mockDataProvider.getPlaylistTracks.mock.calls.map(([id]) => id),
-    ).toEqual(['sample-id1', 'sample-id2'])
-    fireEvent.click(screen.getByTestId('playlist-add'))
-    await waitFor(() => {
-      expect(mockDataProvider.create).toHaveBeenNthCalledWith(
-        1,
-        'playlistTrack',
-        {
-          data: { ids: selectedIds },
-          filter: { playlist_id: 'sample-id1' },
-        },
-      )
-    })
-    await waitFor(() => {
-      expect(mockDataProvider.create).toHaveBeenNthCalledWith(
-        2,
-        'playlistTrack',
-        {
-          data: { ids: selectedIds },
-          filter: { playlist_id: 'sample-id2' },
-        },
-      )
+  it('creates a playlist from the typed name', async () => {
+    const { dataProvider, added } = setup()
+    const input = screen.getByRole('textbox')
+    fireEvent.change(input, { target: { value: ' New ' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await added('new-id', selectedIds)
+    expect(dataProvider.create).toHaveBeenNthCalledWith(1, 'playlist', {
+      data: { name: 'New' },
     })
   })
 
-  it('adds distinct songs to a new playlist', async () => {
-    const mockDataProvider = {
-      getList: vi
-        .fn()
-        .mockResolvedValue({ data: mockData, total: mockData.length }),
-      getOne: vi.fn().mockResolvedValue({ data: { id: 'song-3' }, total: 1 }),
-      create: vi.fn().mockResolvedValue({
-        data: { id: 'created-id1', name: 'created-name' },
-      }),
-    }
-
-    createTestUtils(mockDataProvider)
-
-    // Type a new playlist name and press Enter to create it
-    let textBox = screen.getByRole('textbox')
-    fireEvent.change(textBox, { target: { value: 'sample' } })
-    fireEvent.keyDown(textBox, { key: 'Enter' })
-
-    await waitFor(() => {
-      expect(screen.getByTestId('playlist-add')).not.toBeDisabled()
-    })
-    fireEvent.click(screen.getByTestId('playlist-add'))
-    await waitFor(() => {
-      expect(mockDataProvider.create).toHaveBeenNthCalledWith(1, 'playlist', {
-        data: { name: 'sample' },
-      })
-    })
-    expect(mockDataProvider.create).toHaveBeenNthCalledWith(
-      2,
-      'playlistTrack',
-      {
-        data: { ids: selectedIds },
-        filter: { playlist_id: 'created-id1' },
-      },
-    )
+  it('uses the existing playlist when the typed name is taken', async () => {
+    const { dataProvider, added } = setup()
+    await screen.findByText('Jazz')
+    const input = screen.getByRole('textbox')
+    fireEvent.change(input, { target: { value: 'jazz' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await added('pl-2', selectedIds)
+    expect(dataProvider.create).toHaveBeenCalledTimes(1)
   })
 
-  it('adds distinct songs to multiple new playlists', async () => {
-    const mockDataProvider = {
-      getList: vi
-        .fn()
-        .mockResolvedValue({ data: mockData, total: mockData.length }),
-      getOne: vi.fn().mockResolvedValue({ data: { id: 'song-3' }, total: 1 }),
-      create: vi.fn().mockResolvedValue({
-        data: { id: 'created-id1', name: 'created-name' },
-      }),
-    }
-
-    createTestUtils(mockDataProvider)
-
-    // Create first playlist
-    let textBox = screen.getByRole('textbox')
-    fireEvent.change(textBox, { target: { value: 'sample' } })
-    fireEvent.keyDown(textBox, { key: 'Enter' })
-
-    // Create second playlist
-    fireEvent.change(textBox, { target: { value: 'new playlist' } })
-    fireEvent.keyDown(textBox, { key: 'Enter' })
-
-    await waitFor(() => {
-      expect(screen.getByTestId('playlist-add')).not.toBeDisabled()
-    })
-    fireEvent.click(screen.getByTestId('playlist-add'))
-    await waitFor(() => {
-      expect(mockDataProvider.create).toHaveBeenCalledTimes(4)
-    })
+  it('asks before it adds duplicates, and can skip them', async () => {
+    const { dataProvider, added } = setup([{ mediaFileId: 'song-1' }])
+    fireEvent.click(await screen.findByText('Rock'))
+    const skip = await screen.findByText('ra.action.skip')
+    expect(dataProvider.create).not.toHaveBeenCalled()
+    fireEvent.click(skip)
+    await added('pl-1', ['song-2'])
   })
 })

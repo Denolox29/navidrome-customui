@@ -172,7 +172,6 @@ export const DiscSubtitleRow = forwardRef(
             discNumber={record.discNumber}
             showLove={false}
             className={classes.contextMenu}
-            hideShare={true}
             hideInfo={true}
             visible={contextAlwaysVisible}
           />

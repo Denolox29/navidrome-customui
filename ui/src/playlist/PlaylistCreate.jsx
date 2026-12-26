@@ -11,6 +11,7 @@ import {
   useRedirect,
 } from 'react-admin'
 import { Title } from '../common'
+import SmartPlaylistInput from './SmartPlaylistInput'
 
 const PlaylistCreate = (props) => {
   const { basePath } = props
@@ -23,9 +24,14 @@ const PlaylistCreate = (props) => {
     name: `${resourceName}`,
   })
 
-  const onSuccess = () => {
+  const onSuccess = ({ data }) => {
     notify('ra.notification.created', 'info', { smart_count: 1 })
-    redirect('list', basePath)
+    // A smart playlist already has its songs, so show them
+    if (data.rules) {
+      redirect(`${basePath}/${data.id}/show`)
+    } else {
+      redirect('list', basePath)
+    }
     refresh()
   }
 
@@ -35,6 +41,7 @@ const PlaylistCreate = (props) => {
         <TextInput source="name" validate={required()} />
         <TextInput multiline source="comment" />
         <BooleanInput source="public" initialValue={true} />
+        <SmartPlaylistInput optional />
       </SimpleForm>
     </Create>
   )

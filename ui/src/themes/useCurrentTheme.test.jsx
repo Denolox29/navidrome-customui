@@ -49,8 +49,8 @@ describe('useCurrentTheme', () => {
   )
 
   it.each([
-    ['DarkTheme', 'rgb(48, 48, 48)'],
-    ['LightTheme', 'rgb(250, 250, 250)'],
+    ['DarkTheme', 'rgb(0, 0, 0)'],
+    ['LightTheme', 'rgb(230, 230, 235)'],
     ['SpotifyTheme', 'rgb(18, 18, 18)'],
   ])('sets the body background for %s', (theme, expected) => {
     window.matchMedia = createMatchMedia('dark')

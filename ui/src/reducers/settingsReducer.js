@@ -1,4 +1,5 @@
 import {
+  SET_AUTOPLAY,
   SET_NOTIFICATIONS_STATE,
   SET_OMITTED_FIELDS,
   SET_SIDEBAR_PLAYLISTS_FAVOURITES,
@@ -20,6 +21,8 @@ export const settingsReducer = (previousState = initialState, payload) => {
         ...previousState,
         notifications: data,
       }
+    case SET_AUTOPLAY:
+      return { ...previousState, autoplay: data }
     case SET_TOGGLEABLE_FIELDS:
       return {
         ...previousState,

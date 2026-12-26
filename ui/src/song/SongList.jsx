@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import {
   AutocompleteArrayInput,
   Filter,
@@ -7,6 +7,7 @@ import {
   ReferenceArrayInput,
   SearchInput,
   TextField,
+  useListContext,
   useTranslate,
   NullableBooleanInput,
   usePermissions,
@@ -19,7 +20,6 @@ import {
   List,
   SongContextMenu,
   SongDatagrid,
-  SongInfo,
   SongTitleField,
   SongSimpleList,
   RatingField,
@@ -32,12 +32,11 @@ import {
 import { useDispatch } from 'react-redux'
 import { makeStyles } from '@material-ui/core/styles'
 import FavoriteBorderIcon from '@material-ui/icons/FavoriteBorder'
-import { setTrack } from '../actions'
+import { playTracks } from '../actions'
 import { SongListActions } from './SongListActions'
 import { AlbumLinkField } from './AlbumLinkField'
 import { SongBulkActions, QualityInfo, useSelectedFields } from '../common'
 import config from '../config'
-import ExpandInfoDialog from '../dialogs/ExpandInfoDialog'
 
 const useStyles = makeStyles({
   contextHeader: {
@@ -130,16 +129,33 @@ const SongFilter = (props) => {
   )
 }
 
+// Plays the list from the clicked song on, so that the next songs follow
+const SongRows = (props) => {
+  const dispatch = useDispatch()
+  const { data, ids } = useListContext()
+  return (
+    <SongDatagrid
+      {...props}
+      rowClick={(id) => {
+        dispatch(playTracks(data, ids, id))
+      }}
+    />
+  )
+}
+
+// Kept while the app is open: coming back to the list, or a reload of its data, shows the same order
+let randomSeed = Math.random().toString()
+
 const SongList = (props) => {
   const classes = useStyles()
-  const dispatch = useDispatch()
+  const [seed, setSeed] = useState(randomSeed)
+  const shuffle = () => {
+    randomSeed = Math.random().toString()
+    setSeed(randomSeed)
+  }
   const isXsmall = useMediaQuery((theme) => theme.breakpoints.down('xs'))
   const isDesktop = useMediaQuery((theme) => theme.breakpoints.up('md'))
   useResourceRefresh('song')
-
-  const handleRowClick = (id, basePath, record) => {
-    dispatch(setTrack(record))
-  }
 
   const toggleableFields = useMemo(() => {
     return {
@@ -219,24 +235,24 @@ const SongList = (props) => {
         {...props}
         sort={{ field: 'title', order: 'ASC' }}
         exporter={false}
-        bulkActionButtons={<SongBulkActions />}
-        actions={<SongListActions />}
+        bulkActionButtons={!isXsmall && <SongBulkActions />}
+        actions={<SongListActions onShuffle={shuffle} />}
+        filter={{ seed }}
         filters={<SongFilter />}
         perPage={getStoredPerPage(
           'song',
           defaultRowsPerPageOptions,
-          isXsmall ? 50 : 15,
+          isXsmall ? 50 : 100,
         )}
       >
         {isXsmall ? (
           <SongSimpleList />
         ) : (
-          <SongDatagrid
-            rowClick={handleRowClick}
+          <SongRows
             contextAlwaysVisible={!isDesktop}
             classes={{ row: classes.row }}
           >
-            <SongTitleField source="title" showTrackNumbers={false} />
+            <SongTitleField source="title" showTrackNumbers={false} showCover />
             {columns}
             <SongContextMenu
               source={'starred_at'}
@@ -252,10 +268,9 @@ const SongList = (props) => {
                 )
               }
             />
-          </SongDatagrid>
+          </SongRows>
         )}
       </List>
-      <ExpandInfoDialog content={<SongInfo />} />
     </>
   )
 }

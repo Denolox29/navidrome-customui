@@ -24,6 +24,7 @@ import {
   DurationField,
   List,
   LoveButton,
+  PlaylistContextMenu,
   Writable,
   isWritable,
   useSelectedFields,
@@ -192,6 +193,7 @@ const PlaylistList = (props) => {
         <Writable>
           <EditButton />
         </Writable>
+        <PlaylistContextMenu />
       </Datagrid>
     </List>
   )

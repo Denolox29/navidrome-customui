@@ -15,11 +15,9 @@ const useStyles = makeStyles({
     color: (props) => props.color,
     visibility: (props) => (props.visible === false ? 'hidden' : 'inherit'),
   },
+  // Also when unrated, as a touch screen has no hover to reveal it
   show: {
     visibility: 'visible !important',
-  },
-  hide: {
-    visibility: 'hidden',
   },
 })
 
@@ -62,7 +60,7 @@ export const RatingField = ({
         className={clsx(
           className,
           classes.rating,
-          rating > 0 ? classes.show : classes.hide,
+          (visible || rating > 0) && classes.show,
         )}
         value={rating ?? 0}
         size={size}

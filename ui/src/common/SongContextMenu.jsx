@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useDispatch } from 'react-redux'
 import {
@@ -11,6 +11,18 @@ import { IconButton, Menu, MenuItem } from '@material-ui/core'
 import { makeStyles } from '@material-ui/core/styles'
 import MoreVertIcon from '@material-ui/icons/MoreVert'
 import { MdQuestionMark } from 'react-icons/md'
+import {
+  RiAddLine,
+  RiAlbumLine,
+  RiDeleteBinLine,
+  RiInformationLine,
+  RiPlayFill,
+  RiPlayList2Fill,
+  RiPlayListAddFill,
+  RiPlayListLine,
+  RiSparklingLine,
+  RiUserLine,
+} from 'react-icons/ri'
 import clsx from 'clsx'
 import {
   playNext,
@@ -18,15 +30,14 @@ import {
   setTrack,
   openAddToPlaylist,
   openExtendedInfoDialog,
-  openDownloadMenu,
-  DOWNLOAD_MENU_SONG,
-  openShareMenu,
 } from '../actions'
 import { LoveButton } from './LoveButton'
 import config from '../config'
 import { playSimilar } from './playbackActions.js'
-import { formatBytes } from '../utils'
+import { MenuEntry } from './MenuEntry'
+import { isCurrentPage, visibleOptions } from './menuOptions'
 import { useRedirect } from 'react-admin'
+import { useRightClickMenu } from './useRightClickMenu'
 
 const useStyles = makeStyles({
   noWrap: {
@@ -57,7 +68,9 @@ export const SongContextMenu = ({
   record,
   showLove,
   onAddToPlaylist,
+  onRemoveFromPlaylist,
   className,
+  playerMenu,
 }) => {
   const classes = useStyles()
   const dispatch = useDispatch()
@@ -70,25 +83,44 @@ export const SongContextMenu = ({
   const [playlistsLoaded, setPlaylistsLoaded] = useState(false)
   const { permissions } = usePermissions()
   const redirect = useRedirect()
+  const albumPath = `/album/${record?.albumId}/show`
+  const artistPath = `/artist/${record?.artistId}/show`
 
   const options = {
     playNow: {
-      enabled: true,
+      enabled: !playerMenu || Boolean(playerMenu.onPlay),
+      group: 'play',
+      icon: <RiPlayFill />,
       label: translate('resources.song.actions.playNow'),
-      action: (record) => dispatch(setTrack(record)),
+      action: playerMenu?.onPlay || ((record) => dispatch(setTrack(record))),
     },
     playNext: {
-      enabled: true,
+      enabled: !playerMenu || Boolean(playerMenu.onPlayNext),
+      group: 'play',
+      icon: <RiPlayList2Fill />,
       label: translate('resources.song.actions.playNext'),
-      action: (record) => dispatch(playNext({ [record.id]: record })),
+      action:
+        playerMenu?.onPlayNext ||
+        ((record) => dispatch(playNext({ [record.id]: record }))),
+    },
+    removeFromQueue: {
+      enabled: Boolean(playerMenu?.onRemove),
+      group: 'play',
+      icon: <RiDeleteBinLine />,
+      label: translate('resources.song.actions.removeFromQueue'),
+      action: () => playerMenu.onRemove(),
     },
     addToQueue: {
-      enabled: true,
+      enabled: !playerMenu,
+      group: 'play',
+      icon: <RiPlayListAddFill />,
       label: translate('resources.song.actions.addToQueue'),
       action: (record) => dispatch(addTracks({ [record.id]: record })),
     },
     instantMix: {
       enabled: config.enableExternalServices,
+      group: 'play',
+      icon: <RiSparklingLine />,
       label: translate('resources.song.actions.instantMix'),
       action: async (record) => {
         notify('message.startingInstantMix', { type: 'info' })
@@ -107,6 +139,8 @@ export const SongContextMenu = ({
     },
     addToPlaylist: {
       enabled: true,
+      group: 'collect',
+      icon: <RiAddLine />,
       label: translate('resources.song.actions.addToPlaylist'),
       action: (record) =>
         dispatch(
@@ -116,35 +150,43 @@ export const SongContextMenu = ({
           }),
         ),
     },
+    removeFromPlaylist: {
+      enabled: Boolean(onRemoveFromPlaylist),
+      group: 'collect',
+      icon: <RiDeleteBinLine />,
+      label: translate('resources.song.actions.removeFromPlaylist'),
+      action: (record) => onRemoveFromPlaylist(record),
+    },
+    goToAlbum: {
+      enabled: Boolean(record?.albumId) && !isCurrentPage(albumPath),
+      group: 'go',
+      icon: <RiAlbumLine />,
+      label: translate('resources.song.actions.goToAlbum'),
+      action: () => redirect(albumPath),
+    },
+    goToArtist: {
+      enabled:
+        Boolean(record?.artistId) &&
+        record.artistId !== config.variousArtistsId &&
+        !isCurrentPage(artistPath),
+      group: 'go',
+      icon: <RiUserLine />,
+      label: translate('resources.song.actions.goToArtist'),
+      action: () => redirect(artistPath),
+    },
     showInPlaylist: {
-      enabled: true,
-      label:
-        translate('resources.song.actions.showInPlaylist') +
-        (playlists.length > 0 ? ' ►' : ''),
+      enabled: playlists.length > 0,
+      group: 'go',
+      icon: <RiPlayListLine />,
+      label: translate('resources.song.actions.showInPlaylist') + ' ►',
       action: (record, e) => {
         setPlaylistAnchorEl(e.currentTarget)
       },
     },
-    share: {
-      enabled: config.enableSharing,
-      label: translate('ra.action.share'),
-      action: (record) =>
-        dispatch(
-          openShareMenu(
-            [record.mediaFileId || record.id],
-            'song',
-            record.title,
-          ),
-        ),
-    },
-    download: {
-      enabled: config.enableDownloads,
-      label: `${translate('ra.action.download')} (${formatBytes(record.size)})`,
-      action: (record) =>
-        dispatch(openDownloadMenu(record, DOWNLOAD_MENU_SONG)),
-    },
     info: {
       enabled: true,
+      group: 'info',
+      icon: <RiInformationLine />,
       label: translate('resources.song.actions.info'),
       action: async (record) => {
         let fullRecord = record
@@ -170,8 +212,7 @@ export const SongContextMenu = ({
     },
   }
 
-  const handleClick = (e) => {
-    setAnchorEl(e.currentTarget)
+  const loadPlaylists = () => {
     if (!playlistsLoaded) {
       const id = record.mediaFileId || record.id
       dataProvider
@@ -187,17 +228,39 @@ export const SongContextMenu = ({
           setPlaylistsLoaded(true)
         })
     }
-    e.stopPropagation()
   }
 
-  const handleClose = (e) => {
+  // The playlists arrive after the menu is open and add an entry: keep it inside the window
+  const menuAction = useRef(null)
+  useEffect(() => {
+    if (playlists.length) menuAction.current?.updatePosition()
+  }, [playlists])
+
+  // The player opens the menu itself
+  useEffect(() => {
+    if (playerMenu) loadPlaylists()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const rightClick = useRightClickMenu(
+    Boolean(record && !record.missing && !playerMenu),
+    loadPlaylists,
+  )
+
+  const closeMenu = () => {
     setAnchorEl(null)
+    rightClick.close()
+    playerMenu?.onClose()
+  }
+
+  const handleClick = (e) => {
+    setAnchorEl(e.currentTarget)
+    loadPlaylists()
     e.stopPropagation()
   }
 
-  const handleItemClick = (e) => {
+  const handleItemClick = (key, e) => {
     e.preventDefault()
-    const key = e.target.getAttribute('value')
     const action = options[key].action
 
     if (key === 'showInPlaylist') {
@@ -205,7 +268,7 @@ export const SongContextMenu = ({
       action(record, e)
     } else {
       // For other actions, close the main menu
-      setAnchorEl(null)
+      closeMenu()
       action(record)
     }
     e.stopPropagation()
@@ -219,15 +282,17 @@ export const SongContextMenu = ({
   }
 
   const handleMainMenuClose = (e) => {
-    setAnchorEl(null)
+    closeMenu()
     setPlaylistAnchorEl(null) // Close both menus
+    e.preventDefault()
     e.stopPropagation()
   }
 
   const handlePlaylistClick = (id, e) => {
     e.stopPropagation()
-    redirect(`/playlist/${id}/show`)
     handlePlaylistClose()
+    closeMenu()
+    redirect(`/playlist/${id}/show`)
   }
 
   const open = Boolean(anchorEl)
@@ -239,7 +304,23 @@ export const SongContextMenu = ({
   const present = !record.missing
 
   return (
-    <span className={clsx(classes.noWrap, className)}>
+    <span
+      ref={rightClick.ref}
+      className={clsx(classes.noWrap, className)}
+      style={playerMenu && { display: 'none' }}
+    >
+      {present && (
+        <IconButton
+          size="small"
+          title={options.addToQueue.label}
+          onClick={(e) => {
+            e.stopPropagation()
+            options.addToQueue.action(record)
+          }}
+        >
+          <RiPlayListAddFill size={18} />
+        </IconButton>
+      )}
       <LoveButton
         record={record}
         resource={resource}
@@ -248,33 +329,23 @@ export const SongContextMenu = ({
       <MoreButton record={record} onClick={handleClick} info={options.info} />
       <Menu
         id={'menu' + record.id}
+        action={menuAction}
         anchorEl={anchorEl}
         open={open}
         onClose={handleMainMenuClose}
+        onContextMenu={handleMainMenuClose}
+        {...rightClick.menuProps}
+        {...playerMenu?.menuProps}
       >
-        {Object.keys(options).map((key) => {
-          const showInPlaylistDisabled =
-            key === 'showInPlaylist' && !playlists.length
-          return (
-            options[key].enabled && (
-              <MenuItem
-                value={key}
-                key={key}
-                onClick={
-                  showInPlaylistDisabled
-                    ? (e) => e.stopPropagation()
-                    : handleItemClick
-                }
-                disabled={showInPlaylistDisabled}
-                style={
-                  showInPlaylistDisabled ? { pointerEvents: 'auto' } : undefined
-                }
-              >
-                {options[key].label}
-              </MenuItem>
-            )
-          )
-        })}
+        {visibleOptions(options).map(([key, { icon, label }, divider]) => (
+          <MenuEntry
+            key={key}
+            icon={icon}
+            label={label}
+            divider={divider}
+            onClick={(e) => handleItemClick(key, e)}
+          />
+        ))}
       </Menu>
       <Menu
         anchorEl={playlistAnchorEl}
@@ -303,6 +374,15 @@ SongContextMenu.propTypes = {
   resource: PropTypes.string.isRequired,
   record: PropTypes.object.isRequired,
   onAddToPlaylist: PropTypes.func,
+  onRemoveFromPlaylist: PropTypes.func,
+  // Set by the player: the menu is open at `menuProps`, and its play actions work on the queue
+  playerMenu: PropTypes.shape({
+    menuProps: PropTypes.object.isRequired,
+    onPlay: PropTypes.func,
+    onPlayNext: PropTypes.func,
+    onRemove: PropTypes.func,
+    onClose: PropTypes.func.isRequired,
+  }),
   showLove: PropTypes.bool,
 }
 

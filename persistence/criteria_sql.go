@@ -29,6 +29,7 @@ const (
 	smartPlaylistJoinAlbumAnnotation smartPlaylistJoinType = 1 << iota
 	smartPlaylistJoinArtistAnnotation
 	smartPlaylistJoinAlbum
+	smartPlaylistJoinAffinity
 )
 
 func (j smartPlaylistJoinType) has(other smartPlaylistJoinType) bool {
@@ -261,6 +262,8 @@ var smartPlaylistFields = map[string]smartPlaylistField{
 	"genre_id":             {members: SongFilters.withGenres},
 	"mbz.artist_ids":       {members: SongFilters.withArtistMBIDs, artists: true},
 	"random":               {order: "random()"},
+	// Sorting is a shuffle in which a better match has a better chance, so that not only the few best ones show up.
+	"affinity": {expr: "affinity.score", order: "COALESCE(affinity.score, 0) * abs(random() % 1000)", coalesceDefault: 0, joinType: smartPlaylistJoinAffinity},
 }
 
 // albumCriteriaFields has no annotation fields yet. Tags and roles need no entry: they read album.tags and album_artists.
@@ -1315,6 +1318,31 @@ func (c smartPlaylistCriteria) applyJoins(sq sqlb.SelectBuilder, joins smartPlay
 	return applyRelatedJoins(sq, joins, userID)
 }
 
+// affinityScores rates how well tracks fit the user's taste. Each track the user has rated, loved or played has a
+// weight: 1 or 2 stars count against it, the rest for it. The weights are averaged per genre and per artist, and a
+// track scores the mean of its genres plus the mean of its artists. The +2 keeps one single track from deciding alone.
+// CROSS JOIN makes SQLite start from the few artists and use the index; it scanned both sides otherwise.
+const affinityScores sqlb.SQL = `WITH taste AS MATERIALIZED (
+		SELECT item_id, CASE WHEN COALESCE(rating, 0) > 0 THEN rating - 2.5 ELSE 0 END
+			+ CASE WHEN starred THEN 2 ELSE 0 END
+			+ MIN(COALESCE(play_count, 0), 10) * 0.1 AS weight
+		FROM annotation
+		WHERE user_id = ? AND item_type = 'media_file' AND (rating > 0 OR starred OR play_count > 0)
+	), genre_taste AS MATERIALIZED (
+		SELECT tag_id, SUM(weight) / (COUNT(*) + 2.0) AS score
+		FROM taste JOIN media_file_tags ON media_file_id = item_id GROUP BY tag_id
+	), artist_taste AS MATERIALIZED (
+		SELECT artist_id, SUM(weight) / (COUNT(*) + 2.0) AS score
+		FROM taste JOIN media_file_artists ON media_file_id = item_id
+		WHERE role = 'artist' AND artist_id <> ? GROUP BY artist_id
+	)
+	SELECT media_file_id, SUM(score) AS score FROM (
+		SELECT media_file_id, AVG(score) AS score FROM media_file_tags JOIN genre_taste USING (tag_id) GROUP BY media_file_id
+		UNION ALL
+		SELECT media_file_id, AVG(score) AS score FROM artist_taste CROSS JOIN media_file_artists USING (artist_id)
+		WHERE role = 'artist' GROUP BY media_file_id
+	) GROUP BY media_file_id`
+
 // applyRelatedJoins adds the album and artist joins, for a query that already joins the track's annotation.
 func applyRelatedJoins(sq sqlb.SelectBuilder, joins smartPlaylistJoinType, userID string) sqlb.SelectBuilder {
 	if joins.has(smartPlaylistJoinAlbumAnnotation) {
@@ -1331,6 +1359,9 @@ func applyRelatedJoins(sq sqlb.SelectBuilder, joins smartPlaylistJoinType, userI
 	}
 	if joins.has(smartPlaylistJoinAlbum) {
 		sq = sq.LeftJoin("album ON album.id = media_file.album_id")
+	}
+	if joins.has(smartPlaylistJoinAffinity) {
+		sq = sq.LeftJoin("("+affinityScores+") AS affinity ON affinity.media_file_id = media_file.id", userID, consts.UnknownArtistID)
 	}
 	return sq
 }

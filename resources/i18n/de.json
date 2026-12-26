@@ -40,18 +40,24 @@
         "composer": "Komponist",
         "disc": "Disc %{discNumber}",
         "albumGain": "Album Gain",
-        "trackGain": "Titel Gain"
+        "trackGain": "Titel Gain",
+        "affinity": "Passt zu dir"
       },
       "actions": {
-        "addToQueue": "Später abspielen",
+        "addToQueue": "In die Warteschlange",
         "playNow": "Jetzt abspielen",
-        "addToPlaylist": "Zu einer Wiedergabeliste hinzufügen",
-        "shuffleAll": "Zufallswiedergabe",
+        "addToPlaylist": "Zu Playlist hinzufügen",
+        "shuffleAll": "Zufällig abspielen",
         "download": "Herunterladen",
         "playNext": "Als nächstes abspielen",
         "info": "Mehr Informationen",
-        "showInPlaylist": "In Wiedergabeliste anzeigen",
-        "instantMix": "Sofort-Mix"
+        "showInPlaylist": "In Playlist anzeigen",
+        "instantMix": "Sofort-Mix",
+        "sortRandom": "Zufällig sortieren",
+        "goToAlbum": "Zum Album",
+        "goToArtist": "Zum Künstler",
+        "removeFromQueue": "Aus der Warteschlange entfernen",
+        "removeFromPlaylist": "Aus dieser Playlist entfernen"
       }
     },
     "album": {
@@ -89,13 +95,13 @@
       "actions": {
         "playAll": "Abspielen",
         "playNext": "Als nächstes abspielen",
-        "addToQueue": "Später abspielen",
+        "addToQueue": "In die Warteschlange",
         "shuffle": "Zufallswiedergabe",
-        "addToPlaylist": "Zu einer Wiedergabeliste hinzufügen",
+        "addToPlaylist": "Zu Playlist hinzufügen",
         "download": "Herunterladen",
         "info": "Mehr Informationen",
         "share": "Freigabe erstellen",
-        "refresh": "Metadaten aktualisieren"
+        "refresh": "Bilder und Infos neu laden"
       },
       "lists": {
         "all": "Alle",
@@ -163,7 +169,7 @@
       "helperTexts": {
         "name": "Die Änderung wird erst nach dem nächsten Login gültig",
         "libraries": "Wähle spezifische Bibliotheken für diesen Benutzer, oder leer lassen für Standard Bibliotheken",
-        "scrobbleFilter": "Titel, die diesen Regeln für intelligente Wiedergabelisten entsprechen, werden nicht an Last.fm, ListenBrainz oder Scrobbler-Plugins übermittelt. Es werden dieselbe JSON-Syntax und dasselbe Verhalten wie bei intelligenten Wiedergabelisten verwendet. Beispiel: {\"all\":[{\"lt\":{\"rating\":4}}]}. Ist das Feld leer, wird alles gescrobbelt. Lokale Wiedergabezahlen bleiben davon unberührt.",
+        "scrobbleFilter": "Titel, die diesen Regeln für intelligente Playlists entsprechen, werden nicht an Last.fm, ListenBrainz oder Scrobbler-Plugins übermittelt. Es werden dieselbe JSON-Syntax und dasselbe Verhalten wie bei intelligenten Playlists verwendet. Beispiel: {\"all\":[{\"lt\":{\"rating\":4}}]}. Ist das Feld leer, wird alles gescrobbelt. Lokale Wiedergabezahlen bleiben davon unberührt.",
         "librariesEdit": "Wähle auf welche Bibliotheken dieser Benutzer zugreifen kann"
       },
       "notifications": {
@@ -179,7 +185,7 @@
       },
       "validation": {
         "librariesRequired": "Mindestens eine Bibliothek muss für nicht-administrator Benutzer ausgewählt sein",
-        "invalidScrobbleFilter": "Es müssen gültige Regeln für intelligente Wiedergabelisten sein. Limit, Offset und Aktualisierungsverzögerung werden nicht unterstützt."
+        "invalidScrobbleFilter": "Es müssen gültige Regeln für intelligente Playlists sein. Limit, Offset und Aktualisierungsverzögerung werden nicht unterstützt."
       }
     },
     "player": {
@@ -231,7 +237,7 @@
       }
     },
     "playlist": {
-      "name": "Wiedergabeliste |||| Wiedergabelisten",
+      "name": "Playlist |||| Playlists",
       "fields": {
         "name": "Name",
         "duration": "Dauer",
@@ -245,23 +251,69 @@
         "path": "Importieren aus",
         "starred": "Favorit"
       },
+      "smart": {
+        "name": "Intelligente Playlist",
+        "match": "Verknüpfung",
+        "matchAll": "Alle Regeln treffen zu",
+        "matchAny": "Mindestens eine Regel trifft zu",
+        "field": "Feld",
+        "operator": "Bedingung",
+        "value": "Wert",
+        "days": "Tagen",
+        "addRule": "Regel hinzufügen",
+        "sort": "Sortieren nach",
+        "limit": "Max. Titel",
+        "random": "Zufällig",
+        "incomplete": "Mindestens eine Regel anlegen und alle Werte ausfüllen",
+        "advanced": "Diese Regeln sind für den Editor zu komplex. Sie bleiben unverändert:",
+        "fromFile": "Diese Regeln stammen aus einer automatisch importierten Datei. Bitte dort ändern:",
+        "operators": {
+          "is": "ist",
+          "isNot": "ist nicht",
+          "gt": "größer als",
+          "lt": "kleiner als",
+          "inTheRange": "zwischen",
+          "contains": "enthält",
+          "notContains": "enthält nicht",
+          "startsWith": "beginnt mit",
+          "endsWith": "endet mit",
+          "inTheLast": "in den letzten",
+          "notInTheLast": "nicht in den letzten",
+          "before": "vor",
+          "after": "nach"
+        },
+        "presets": {
+          "discover": "Neue Musik entdecken",
+          "topRated": "Bestbewertet",
+          "rediscover": "Favoriten wiederentdecken",
+          "mostPlayed": "Meistgespielt",
+          "recentlyAdded": "Neu hinzugefügt",
+          "neverPlayed": "Nie gespielt",
+          "unrated": "Gehört, aber nicht bewertet"
+        },
+        "fill": "Womit füllen?",
+        "empty": "Leer, ich wähle selbst",
+        "emptyHint": "Füge Lieder per Rechtsklick hinzu oder zieh sie in der Seitenleiste auf die Playlist.",
+        "presetHint": "Die Lieder aktualisieren sich von selbst. Die Regeln kannst du später ändern.",
+        "discoverHint": "Lieder, die du noch nicht gehört hast, aus Genres und von Künstlern, die du bewertet, favorisiert oder gespielt hast.",
+        "ownRules": "Eigene Regeln"
+      },
       "actions": {
-        "selectPlaylist": "Wiedergabeliste auswählen:",
-        "addNewPlaylist": "\"%{name}\" erstellen",
+        "addNewPlaylist": "„%{name}“ neu anlegen",
         "export": "Exportieren",
         "makePublic": "Öffentlich machen",
         "makePrivate": "Privat stellen",
-        "saveQueue": "Warteschlange in Wiedergabeliste speichern",
-        "searchOrCreate": "Wiedergabeliste suchen oder neue erstellen...",
-        "pressEnterToCreate": "Enter drücken um neue Wiedergabeliste zu erstellen",
-        "removeFromSelection": "Von Auswahl entfernen"
+        "saveQueue": "Warteschlange in Playlist speichern",
+        "searchOrCreate": "Suchen oder neuen Namen eingeben",
+        "new": "Neue Playlist"
       },
       "message": {
         "duplicate_song": "Duplikate hinzufügen",
+        "songRemoved": "Aus der Playlist entfernt",
         "song_exist": "Manche Titel sind bereits in der Playlist. Möchtest du sie trotzdem hinzufügen oder überspringen?",
-        "noPlaylistsFound": "Keine Wiedergabeliste gefunden",
-        "noPlaylists": "Keine Wiedergabelisten vorhanden"
-      }
+        "typeToCreate": "Noch keine Playlist. Gib einen Namen ein, um eine anzulegen."
+      },
+      "songCount": "%{smart_count} Titel |||| %{smart_count} Titel"
     },
     "radio": {
       "name": "Radio |||| Radios",
@@ -622,10 +674,10 @@
     "note": "HINWEIS",
     "transcodingDisabled": "Die Änderung der Transcodierungskonfiguration über die Web-UI ist aus Sicherheitsgründen deaktiviert. Wenn du die Transcodierungsoptionen ändern (bearbeiten oder hinzufügen) möchtest, starte den Server mit der Konfigurationsoption %{config} neu.",
     "transcodingEnabled": "Navidrome läuft derzeit mit %{config}, wodurch es möglich ist, Systembefehle aus den Transkodierungseinstellungen über die Webschnittstelle auszuführen. Wir empfehlen, es aus Sicherheitsgründen zu deaktivieren und nur bei der Konfiguration von Transkodierungsoptionen zu aktivieren.",
-    "songsAddedToPlaylist": "Einen Titel zur Wiedergabeliste hinzugefügt |||| %{smart_count} Titel zur Wiedergabeliste hinzugefügt",
-    "noPlaylistsAvailable": "Keine Wiedergabeliste verfügbar",
+    "songsAddedToPlaylist": "Einen Titel zur Playlist hinzugefügt |||| %{smart_count} Titel zur Playlist hinzugefügt",
+    "noPlaylistsAvailable": "Keine Playlist verfügbar",
     "delete_user_title": "Benutzer '%{name}' löschen",
-    "delete_user_content": "Möchtest du diesen Benutzer und alle seine Daten (einschließlich Wiedergabelisten und Einstellungen) wirklich löschen?",
+    "delete_user_content": "Möchtest du diesen Benutzer und alle seine Daten (einschließlich Playlists und Einstellungen) wirklich löschen?",
     "notifications_blocked": "Benachrichtigungen für diese Seite sind in den Browsereinstellungen blockiert",
     "notifications_not_available": "Dieser Browser unterstützt keine Desktop-Benachrichtigungen",
     "lastfmLinkSuccess": "Last.fm Verbindung hergestellt und scrobbling aktiviert",
@@ -698,8 +750,8 @@
     },
     "albumList": "Alben",
     "about": "Über",
-    "playlists": "Wiedergabelisten",
-    "sharedPlaylists": "Geteilte Wiedergabelisten",
+    "playlists": "Playlists",
+    "sharedPlaylists": "Geteilte Playlists",
     "librarySelector": {
       "allLibraries": "Alle Bibliotheken (%{count})",
       "multipleLibraries": "%{selected} von %{total} Bibliotheken",
@@ -714,10 +766,29 @@
       "confirm": "%{app} %{version} auf %{device} in deinen Account enloggen?",
       "continue": "Fortfahren",
       "approve": "Akzeptieren"
-    }
+    },
+    "home": "Start",
+    "history": "Verlauf",
+    "historyEmpty": "Hier erscheinen die Lieder, die du hörst, auch aus anderen Apps, die Wiedergaben melden.",
+    "autoplay": {
+      "name": "Nach dem letzten Lied",
+      "similar": "Ähnliche Lieder spielen",
+      "random": "Zufällige Lieder spielen",
+      "off": "Anhalten"
+    },
+    "darkMode": "Dunkler Modus",
+    "lightMode": "Heller Modus",
+    "loadMore": "Mehr laden",
+    "search": "Lieder, Alben und Künstler suchen",
+    "noResults": "Nichts gefunden für „%{text}“",
+    "showAll": "Alle anzeigen",
+    "managePlaylists": "Alle Playlists",
+    "randomSongs": "Alle Lieder zufällig sortiert",
+    "favouriteSongs": "Lieblingslieder",
+    "randomAlbums": "Zufällige Alben"
   },
   "player": {
-    "playListsText": "Warteschlange abspielen",
+    "playListsText": "Warteschlange",
     "openText": "Öffnen",
     "closeText": "Schließen",
     "notContentText": "Keine Musik",
@@ -727,13 +798,15 @@
     "previousTrackText": "Vorheriger Titel",
     "reloadText": "Neu laden",
     "volumeText": "Lautstärke",
-    "toggleLyricText": "Liedtext umschalten",
+    "toggleLyricText": "Liedtext",
     "toggleMiniModeText": "Minimieren",
     "destroyText": "Zerstören",
     "downloadText": "Herunterladen",
-    "removeAudioListsText": "Audiolisten entfernen",
+    "removeAudioListsText": "Warteschlange leeren",
     "clickToDeleteText": "Klicken um %{name} zu Löschen",
     "emptyLyricText": "Kein Liedtext",
+    "seekText": "Position",
+    "reorderText": "Ziehen zum Umsortieren, oder Pfeiltasten hoch und runter",
     "playModeText": {
       "order": "Der Reihe nach",
       "orderLoop": "Wiederholen",

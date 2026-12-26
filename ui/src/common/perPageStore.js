@@ -1,4 +1,4 @@
-export const defaultRowsPerPageOptions = [15, 25, 50]
+export const defaultRowsPerPageOptions = [50, 100, 250, 500]
 
 const key = (resource) => `perPage.${resource}`
 

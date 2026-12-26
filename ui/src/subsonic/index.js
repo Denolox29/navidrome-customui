@@ -143,6 +143,11 @@ const getTopSongs = (artist, count = 50) => {
   return httpClient(url('getTopSongs', null, { artist, count }))
 }
 
+const getLyrics = (id) =>
+  httpClient(url('getLyricsBySongId', id)).then(
+    ({ json }) => json['subsonic-response'].lyricsList?.structuredLyrics,
+  )
+
 const getTranscodeDecision = async (songId, browserProfile) => {
   const { json } = await httpClient(
     url('getTranscodeDecision', null, { mediaId: songId, mediaType: 'song' }),
@@ -187,4 +192,5 @@ export default {
   getTopSongs,
   getSimilarSongs2,
   getTranscodeDecision,
+  getLyrics,
 }

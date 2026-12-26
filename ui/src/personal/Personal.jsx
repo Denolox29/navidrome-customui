@@ -9,10 +9,13 @@ import { NotificationsToggle } from './NotificationsToggle'
 import { LastfmScrobbleToggle } from './LastfmScrobbleToggle'
 import { ListenBrainzScrobbleToggle } from './ListenBrainzScrobbleToggle'
 import config from '../config'
+import { AutoplaySelect } from '../audioplayer/AutoplaySelect'
 import { ReplayGainToggle } from './ReplayGainToggle'
 
 const useStyles = makeStyles({
   root: { marginTop: '1em' },
+  // The width of the other fields
+  autoplay: { width: 256, marginBottom: 20 },
 })
 
 const Personal = () => {
@@ -27,6 +30,9 @@ const Personal = () => {
         <SelectLanguage />
         <SelectDateFormat />
         <SelectDefaultView />
+        <div className={classes.autoplay}>
+          <AutoplaySelect id="autoplay" fullWidth />
+        </div>
         {config.enableReplayGain && <ReplayGainToggle />}
         <NotificationsToggle />
         {config.lastFMEnabled && <LastfmScrobbleToggle />}

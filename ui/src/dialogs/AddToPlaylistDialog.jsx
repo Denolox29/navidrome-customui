@@ -24,18 +24,13 @@ import { SelectPlaylistInput } from './SelectPlaylistInput'
 import DuplicateSongDialog from './DuplicateSongDialog'
 
 const useStyles = makeStyles({
-  dialogPaper: {
-    height: '26em',
-    maxHeight: '26em',
-  },
-  dialogContent: {
-    height: '17.5em',
-    overflowY: 'auto',
-    paddingTop: '0.5em',
-    paddingBottom: '0.5em',
+  content: {
+    height: '24em',
+    overflow: 'hidden',
   },
 })
 
+// One click on a playlist adds the songs. It asks only when some of them are already there.
 export const AddToPlaylistDialog = () => {
   const classes = useStyles()
   const { open, selectedIds, onSuccess, duplicateSong, duplicateIds } =
@@ -44,152 +39,93 @@ export const AddToPlaylistDialog = () => {
   const translate = useTranslate()
   const notify = useNotify()
   const refresh = useRefresh()
-  const [value, setValue] = useState({})
-  const [check, setCheck] = useState(false)
+  const [playlist, setPlaylist] = useState(null)
+  const [busy, setBusy] = useState(false)
   const dataProvider = useDataProvider()
   const directDataProvider = useDirectDataProvider()
-  const createAndAddToPlaylist = (playlistObject) => {
-    dataProvider
-      .create('playlist', {
-        data: { name: playlistObject.name },
-      })
-      .then((res) => {
-        addToPlaylist(res.data.id)
-      })
-      .catch((error) => notify(`Error: ${error.message}`, 'warning'))
+
+  const handleClose = () => {
+    dispatch(closeDuplicateSongDialog())
+    dispatch(closeAddToPlaylist())
   }
 
-  const addToPlaylist = (playlistId, distinctIds) => {
-    const trackIds = Array.isArray(distinctIds) ? distinctIds : selectedIds
-    if (trackIds.length) {
-      dataProvider
-        .create('playlistTrack', {
-          data: { ids: trackIds },
-          filter: { playlist_id: playlistId },
-        })
-        .then(() => {
-          const len = trackIds.length
-          notify('message.songsAddedToPlaylist', {
-            messageArgs: { smart_count: len },
-          })
-          onSuccess && onSuccess(value, len)
-          refresh()
-        })
-        .catch(() => {
-          notify('ra.page.error', { type: 'warning' })
-        })
-    } else {
-      notify('message.songsAddedToPlaylist', {
-        messageArgs: { smart_count: 0 },
+  const add = async (target, ids) => {
+    if (ids.length) {
+      await dataProvider.create('playlistTrack', {
+        data: { ids },
+        filter: { playlist_id: target.id },
       })
+    }
+    notify('message.songsAddedToPlaylist', {
+      messageArgs: { smart_count: ids.length },
+    })
+    handleClose()
+    onSuccess && onSuccess(target, ids.length)
+    refresh()
+  }
+
+  // Keeps the dialog open on an error, so the choice can be repeated
+  const run = async (action) => {
+    setBusy(true)
+    try {
+      await action()
+    } catch (e) {
+      notify('ra.page.error', { type: 'warning' })
+    } finally {
+      setBusy(false)
     }
   }
 
-  const checkDuplicateSong = (playlistObject) => {
-    directDataProvider
-      .getPlaylistTracks(playlistObject.id)
-      .then((res) => {
-        const tracks = res.data
-        if (tracks) {
-          const dupSng = tracks.filter((song) =>
-            selectedIds.some((id) => id === song.mediaFileId),
-          )
-
-          if (dupSng.length) {
-            const dupIds = dupSng.map((song) => song.mediaFileId)
-            dispatch(openDuplicateSongWarning(dupIds))
-          }
-        }
-        setCheck(true)
-      })
-      .catch(() => {
-        notify('ra.page.error', 'warning')
-      })
-  }
-
-  const handleSubmit = (e) => {
-    value.forEach((playlistObject) => {
-      if (playlistObject.id) {
-        addToPlaylist(playlistObject.id, playlistObject.distinctIds)
-      } else {
-        createAndAddToPlaylist(playlistObject)
+  const handleSelect = (target) =>
+    run(async () => {
+      if (!target.id) {
+        const { data } = await dataProvider.create('playlist', {
+          data: { name: target.name },
+        })
+        return add(data, selectedIds)
       }
+      const { data } = await directDataProvider.getPlaylistTracks(target.id)
+      const existing = new Set((data || []).map((track) => track.mediaFileId))
+      const duplicates = selectedIds.filter((id) => existing.has(id))
+      if (duplicates.length) {
+        setPlaylist(target)
+        dispatch(openDuplicateSongWarning(duplicates))
+        return undefined
+      }
+      return add(target, selectedIds)
     })
-    setCheck(false)
-    setValue({})
-    dispatch(closeAddToPlaylist())
-    e.stopPropagation()
-  }
-
-  const handleClickClose = (e) => {
-    setCheck(false)
-    setValue({})
-    dispatch(closeAddToPlaylist())
-    e.stopPropagation()
-  }
-
-  const handleChange = (pls) => {
-    if (!value.length || pls.length > value.length) {
-      let newlyAdded = pls.slice(-1).pop()
-      if (newlyAdded.id) {
-        setCheck(false)
-        checkDuplicateSong(newlyAdded)
-      } else setCheck(true)
-    } else if (pls.length === 0) setCheck(false)
-    setValue(pls)
-  }
-
-  const handleDuplicateClose = () => {
-    dispatch(closeDuplicateSongDialog())
-  }
-  const handleDuplicateSubmit = () => {
-    dispatch(closeDuplicateSongDialog())
-  }
-  const handleSkip = () => {
-    const distinctSongs = selectedIds.filter(
-      (id) => duplicateIds.indexOf(id) < 0,
-    )
-    value.slice(-1).pop().distinctIds = distinctSongs
-    dispatch(closeDuplicateSongDialog())
-  }
 
   return (
     <>
       <Dialog
         open={open}
-        onClose={handleClickClose}
+        onClose={handleClose}
         aria-labelledby="form-dialog-new-playlist"
         fullWidth={true}
-        maxWidth={'sm'}
-        classes={{
-          paper: classes.dialogPaper,
-        }}
+        maxWidth={'xs'}
       >
         <DialogTitle id="form-dialog-new-playlist">
-          {translate('resources.playlist.actions.selectPlaylist')}
+          {translate('resources.song.actions.addToPlaylist')}
         </DialogTitle>
-        <DialogContent className={classes.dialogContent}>
-          <SelectPlaylistInput onChange={handleChange} />
+        <DialogContent className={classes.content}>
+          <SelectPlaylistInput onSelect={handleSelect} disabled={busy} />
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleClickClose} color="primary">
-            {translate('ra.action.cancel')}
-          </Button>
-          <Button
-            onClick={handleSubmit}
-            color="primary"
-            disabled={!check}
-            data-testid="playlist-add"
-          >
-            {translate('ra.action.add')}
-          </Button>
+          <Button onClick={handleClose}>{translate('ra.action.cancel')}</Button>
         </DialogActions>
       </Dialog>
       <DuplicateSongDialog
         open={duplicateSong}
-        handleClickClose={handleDuplicateClose}
-        handleSubmit={handleDuplicateSubmit}
-        handleSkip={handleSkip}
+        handleClickClose={() => dispatch(closeDuplicateSongDialog())}
+        handleSubmit={() => run(() => add(playlist, selectedIds))}
+        handleSkip={() =>
+          run(() =>
+            add(
+              playlist,
+              selectedIds.filter((id) => !duplicateIds.includes(id)),
+            ),
+          )
+        }
       />
     </>
   )

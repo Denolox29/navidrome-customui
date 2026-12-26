@@ -8,9 +8,10 @@ import ListItemText from '@material-ui/core/ListItemText'
 import { makeStyles } from '@material-ui/core/styles'
 import { sanitizeListRestProps } from 'react-admin'
 import { DurationField, SongContextMenu, RatingField } from './index'
-import { setTrack } from '../actions'
+import { playTracks } from '../actions'
 import { useDispatch } from 'react-redux'
 import config from '../config'
+import { CoverThumb } from './CoverThumb'
 
 const useStyles = makeStyles(
   {
@@ -21,6 +22,7 @@ const useStyles = makeStyles(
     listItem: {
       padding: '10px',
     },
+    cover: { display: 'flex', marginRight: 12 },
     title: {
       paddingRight: '10px',
       width: '80%',
@@ -37,7 +39,6 @@ const useStyles = makeStyles(
     },
     timeStamp: {
       float: 'right',
-      color: '#fff',
       fontWeight: '200',
       opacity: 0.6,
       fontSize: '12px',
@@ -71,8 +72,16 @@ export const SongSimpleList = ({
         {ids.map(
           (id) =>
             data[id] && (
-              <span key={id} onClick={() => dispatch(setTrack(data[id]))}>
+              <span
+                key={id}
+                onClick={() =>
+                  !data[id].missing && dispatch(playTracks(data, ids, id))
+                }
+              >
                 <ListItem className={classes.listItem} button={true}>
+                  <span className={classes.cover}>
+                    <CoverThumb record={data[id]} size={48} />
+                  </span>
                   <ListItemText
                     primary={
                       <div className={classes.title}>{data[id].title}</div>

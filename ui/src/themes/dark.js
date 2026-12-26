@@ -1,57 +1,23 @@
-import blue from '@material-ui/core/colors/blue'
 import stylesheet from './dark.css.js'
+import { modernTheme } from './modern'
 
-export default {
+// The accent is the colour of the rating stars, so what is active and what is rated speak the
+// same language.
+export default modernTheme({
   themeName: 'Dark',
-  palette: {
-    primary: {
-      main: '#90caf9',
-    },
-    secondary: blue,
-    type: 'dark',
-  },
-  overrides: {
-    MuiFormGroup: {
-      root: {
-        color: 'white',
-      },
-    },
-    MuiButton: {
-      textPrimary: {
-        color: '#fff',
-      },
-    },
-    RaPaginationActions: {
-      currentPageButton: {
-        backgroundColor: 'rgba(255, 255, 255, 0.16)',
-      },
-    },
-    NDLogin: {
-      systemNameLink: {
-        color: '#0085ff',
-      },
-      icon: {},
-      welcome: {
-        color: '#eee',
-      },
-      card: {
-        minWidth: 300,
-        backgroundColor: '#424242ed',
-      },
-      avatar: {},
-      button: {
-        boxShadow: '3px 3px 5px #000000a3',
-      },
-    },
-    NDMobileArtistDetails: {
-      bgContainer: {
-        background:
-          'linear-gradient(to bottom, rgba(52 52 52 / 72%), rgb(48 48 48))!important',
-      },
-    },
-  },
-  player: {
-    theme: 'dark',
-    stylesheet,
-  },
-}
+  type: 'dark',
+  stylesheet,
+  accent: '#ffb83d',
+  accentHover: '#ffcb70',
+  onAccent: '#1c1300',
+  shell: '#000000',
+  panel: '#17171c',
+  raised: '#25252d',
+  popup: '#25252d',
+  chip: '#33333d',
+  chipHover: '#42424e',
+  text: '#ffffff',
+  muted: '#a8a8b3',
+  scrollbar: '#4a4a55',
+  shadow: 'rgba(0, 0, 0, 0.6)',
+})

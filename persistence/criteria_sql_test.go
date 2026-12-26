@@ -340,6 +340,7 @@ var _ = Describe("Smart playlist criteria SQL", func() {
 			"album":             smartPlaylistJoinAlbum,
 			"album_annotation":  smartPlaylistJoinAlbumAnnotation,
 			"artist_annotation": smartPlaylistJoinArtistAnnotation,
+			"affinity":          smartPlaylistJoinAffinity,
 		}
 		for name, field := range smartPlaylistFields {
 			if field.expr == "" {

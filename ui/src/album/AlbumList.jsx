@@ -31,14 +31,9 @@ import AlbumListActions from './AlbumListActions'
 import AlbumTableView from './AlbumTableView'
 import AlbumGridView from './AlbumGridView'
 import { useRollChanged } from './useRollChanged'
-import albumLists from './albumLists'
-import {
-  getStoredDefaultView,
-  isResourceDefaultView,
-} from '../personal/defaultViews'
+import albumLists, { defaultAlbumList } from './albumLists'
+import AlbumListTabs from './AlbumListTabs'
 import config from '../config'
-import AlbumInfo from './AlbumInfo'
-import ExpandInfoDialog from '../dialogs/ExpandInfoDialog'
 import { humanize } from 'inflection'
 import { makeStyles } from '@material-ui/core/styles'
 
@@ -237,10 +232,7 @@ const AlbumList = (props) => {
   // If it does not have filter/sort params (usually coming from Menu),
   // reload with correct filter/sort params
   if (!location.search) {
-    const type = albumListType || getStoredDefaultView()
-    if (isResourceDefaultView(type)) {
-      return <Redirect to={`/${type}`} />
-    }
+    const type = albumListType || defaultAlbumList
     const listParams = albumLists[type]
     if (type === 'random') {
       refresh()
@@ -252,6 +244,7 @@ const AlbumList = (props) => {
 
   return (
     <>
+      <AlbumListTabs current={albumListType} />
       <List
         {...props}
         exporter={false}
@@ -283,7 +276,6 @@ const AlbumList = (props) => {
           )}
         </ScrollRestorer>
       </List>
-      <ExpandInfoDialog content={<AlbumInfo />} />
     </>
   )
 }

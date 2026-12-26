@@ -10,7 +10,14 @@ import {
   ReferenceInput,
   SelectInput,
 } from 'react-admin'
-import { isWritable, ReadOnlyTextField, Title } from '../common'
+import {
+  isSmartPlaylist,
+  isWritable,
+  ReadOnlyTextField,
+  Title,
+} from '../common'
+import SmartPlaylistInput from './SmartPlaylistInput'
+import { cleanRules } from './smartRules'
 
 const SyncFragment = ({ formData, variant, ...rest }) => {
   if (!formData.path) return null
@@ -59,6 +66,10 @@ const PlaylistEditForm = (props) => {
         <ReadOnlyTextField source="ownerName" />
       )}
       <BooleanInput source="public" disabled={!isWritable(record.ownerId)} />
+      {/* Not offered for other playlists: rules would replace their songs */}
+      {isSmartPlaylist(record) && (
+        <SmartPlaylistInput readOnly={!!record.path && record.sync} />
+      )}
       <FormDataConsumer fullWidth>
         {(formDataProps) => <SyncFragment {...formDataProps} />}
       </FormDataConsumer>
@@ -67,7 +78,12 @@ const PlaylistEditForm = (props) => {
 }
 
 const PlaylistEdit = (props) => (
-  <Edit title={<PlaylistTitle />} actions={false} {...props}>
+  <Edit
+    title={<PlaylistTitle />}
+    actions={false}
+    transform={cleanRules}
+    {...props}
+  >
     <PlaylistEditForm {...props} />
   </Edit>
 )

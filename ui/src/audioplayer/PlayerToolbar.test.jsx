@@ -1,137 +1,38 @@
 import React from 'react'
-import { render, screen, fireEvent, cleanup } from '@testing-library/react'
-import { useMediaQuery } from '@material-ui/core'
+import { render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useGetOne } from 'react-admin'
-import { useDispatch } from 'react-redux'
-import { useToggleLove } from '../common'
-import { openSaveQueueDialog } from '../actions'
 import PlayerToolbar from './PlayerToolbar'
 
-// Mock dependencies
-vi.mock('@material-ui/core', async () => {
-  const actual = await import('@material-ui/core')
-  return {
-    ...actual,
-    useMediaQuery: vi.fn(),
-  }
-})
-
-vi.mock('react-admin', () => ({
+vi.mock('react-admin', async () => ({
+  ...(await vi.importActual('react-admin')),
   useGetOne: vi.fn(),
 }))
-
-vi.mock('react-redux', () => ({
-  useDispatch: vi.fn(),
-}))
-
 vi.mock('../common', () => ({
-  LoveButton: ({ className, disabled }) => (
-    <button data-testid="love-button" className={className} disabled={disabled}>
-      Love
-    </button>
-  ),
-  useToggleLove: vi.fn(),
+  LoveButton: ({ disabled }) => <button disabled={disabled}>Love</button>,
+  RatingField: () => <div data-testid="rating" />,
+  useToggleLove: () => [vi.fn(), false],
 }))
-
-vi.mock('../actions', () => ({
-  openSaveQueueDialog: vi.fn(),
-}))
-
 vi.mock('react-hotkeys', () => ({
-  GlobalHotKeys: () => <div data-testid="global-hotkeys" />,
+  GlobalHotKeys: () => <div data-testid="hotkeys" />,
 }))
 
 describe('<PlayerToolbar />', () => {
-  const mockToggleLove = vi.fn()
-  const mockDispatch = vi.fn()
-  const mockSongData = { id: 'song-1', name: 'Test Song', starred: false }
-
   beforeEach(() => {
-    vi.clearAllMocks()
-    useGetOne.mockReturnValue({ data: mockSongData, loading: false })
-    useToggleLove.mockReturnValue([mockToggleLove, false])
-    useDispatch.mockReturnValue(mockDispatch)
-    openSaveQueueDialog.mockReturnValue({ type: 'OPEN_SAVE_QUEUE_DIALOG' })
+    useGetOne.mockReturnValue({ data: { id: 'song-1' }, loading: false })
   })
 
-  afterEach(cleanup)
-
-  describe('Desktop layout', () => {
-    beforeEach(() => {
-      useMediaQuery.mockReturnValue(true) // isDesktop = true
-    })
-
-    it('renders desktop toolbar with both buttons', () => {
-      render(<PlayerToolbar id="song-1" />)
-
-      // Both buttons should be in a single list item
-      const listItems = screen.getAllByRole('listitem')
-      expect(listItems).toHaveLength(1)
-
-      // Verify both buttons are rendered
-      expect(screen.getByTestId('save-queue-button')).toBeInTheDocument()
-      expect(screen.getByTestId('love-button')).toBeInTheDocument()
-
-      // Verify desktop classes are applied
-      expect(listItems[0].className).toContain('toolbar')
-    })
-
-    it('disables save queue button when isRadio is true', () => {
-      render(<PlayerToolbar id="song-1" isRadio={true} />)
-
-      const saveQueueButton = screen.getByTestId('save-queue-button')
-      expect(saveQueueButton).toBeDisabled()
-    })
-
-    it('disables love button when conditions are met', () => {
-      useGetOne.mockReturnValue({ data: mockSongData, loading: true })
-
-      render(<PlayerToolbar id="song-1" />)
-
-      const loveButton = screen.getByTestId('love-button')
-      expect(loveButton).toBeDisabled()
-    })
-
-    it('opens save queue dialog when save button is clicked', () => {
-      render(<PlayerToolbar id="song-1" />)
-
-      const saveQueueButton = screen.getByTestId('save-queue-button')
-      fireEvent.click(saveQueueButton)
-
-      expect(mockDispatch).toHaveBeenCalledWith({
-        type: 'OPEN_SAVE_QUEUE_DIALOG',
-      })
-    })
+  it('offers rating and favourite for a song', () => {
+    render(<PlayerToolbar id="song-1" />)
+    expect(screen.getByTestId('rating')).toBeInTheDocument()
+    expect(screen.getByText('Love')).toBeEnabled()
+    // The bar and the full screen view are open together: only one may own the shortcut
+    expect(screen.queryByTestId('hotkeys')).toBeNull()
   })
 
-  describe('Mobile layout', () => {
-    beforeEach(() => {
-      useMediaQuery.mockReturnValue(false) // isDesktop = false
-    })
-
-    it('renders mobile toolbar with buttons in separate list items', () => {
-      render(<PlayerToolbar id="song-1" />)
-
-      // Each button should be in its own list item
-      const listItems = screen.getAllByRole('listitem')
-      expect(listItems).toHaveLength(2)
-
-      // Verify both buttons are rendered
-      expect(screen.getByTestId('save-queue-button')).toBeInTheDocument()
-      expect(screen.getByTestId('love-button')).toBeInTheDocument()
-
-      // Verify mobile classes are applied
-      expect(listItems[0].className).toContain('mobileListItem')
-      expect(listItems[1].className).toContain('mobileListItem')
-    })
-  })
-
-  describe('Common behavior', () => {
-    it('disables buttons when id is not provided', () => {
-      render(<PlayerToolbar />)
-
-      const loveButton = screen.getByTestId('love-button')
-      expect(loveButton).toBeDisabled()
-    })
+  it('offers neither for a radio', () => {
+    render(<PlayerToolbar id="radio-1" isRadio />)
+    expect(screen.queryByTestId('rating')).toBeNull()
+    expect(screen.getByText('Love')).toBeDisabled()
   })
 })

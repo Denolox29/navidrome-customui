@@ -13,13 +13,25 @@ import {
   MdSupervisorAccount,
 } from 'react-icons/md'
 import { useSelector } from 'react-redux'
-import { makeStyles, MenuItem, ListItemIcon, Divider } from '@material-ui/core'
+import {
+  Divider,
+  IconButton,
+  ListItemIcon,
+  makeStyles,
+  MenuItem,
+  Typography,
+  useMediaQuery,
+} from '@material-ui/core'
+import SearchIcon from '@material-ui/icons/Search'
+import { Link } from 'react-router-dom'
+import SearchBox from '../search/SearchBox'
 import ViewListIcon from '@material-ui/icons/ViewList'
 import { Dialogs } from '../dialogs/Dialogs'
 import { AboutDialog, QuickConnectDialog } from '../dialogs'
 import PersonalMenu from './PersonalMenu'
 import ActivityPanel from './ActivityPanel'
 import NowPlayingPanel from './NowPlayingPanel'
+import ThemeToggle from './ThemeToggle'
 import UserMenu from './UserMenu'
 import config from '../config'
 
@@ -32,6 +44,9 @@ const useStyles = makeStyles(
       color: theme.palette.text.primary,
     },
     icon: { minWidth: theme.spacing(5) },
+    title: { flex: 1 },
+    search: { margin: theme.spacing(0, 2) },
+    spacer: { flex: 1 },
   }),
   {
     name: 'NDAppBar',
@@ -78,6 +93,7 @@ const CustomUserMenu = ({ onClick, ...rest }) => {
   const resources = useSelector(getResources)
   const classes = useStyles(rest)
   const { permissions } = usePermissions()
+  const isXsmall = useMediaQuery((theme) => theme.breakpoints.down('xs'))
 
   const resourceDefinition = (resourceName) =>
     resources.find((r) => r?.name === resourceName)
@@ -134,6 +150,8 @@ const CustomUserMenu = ({ onClick, ...rest }) => {
       {config.devActivityPanel && permissions === 'admin' && <ActivityPanel />}
       <UserMenu {...rest}>
         <PersonalMenu sidebarIsOpen={true} onClick={onClick} />
+        {/* The bar has no room for it on a phone */}
+        {isXsmall && <ThemeToggle menuItem className={classes.root} />}
         {config.enableQuickConnect && (
           <DialogMenuItem
             label={translate('menu.quickConnect.name')}
@@ -158,8 +176,38 @@ const CustomUserMenu = ({ onClick, ...rest }) => {
   )
 }
 
-const AppBar = (props) => (
-  <RAAppBar {...props} container={Fragment} userMenu={<CustomUserMenu />} />
-)
+const AppBar = (props) => {
+  const classes = useStyles()
+  const translate = useTranslate()
+  const isXsmall = useMediaQuery((theme) => theme.breakpoints.down('xs'))
+  return (
+    <RAAppBar {...props} container={Fragment} userMenu={<CustomUserMenu />}>
+      {/* react-admin puts the title of the page into this id */}
+      <Typography
+        variant="h6"
+        color="inherit"
+        noWrap
+        className={classes.title}
+        id="react-admin-title"
+      />
+      {isXsmall ? (
+        <IconButton
+          color="inherit"
+          component={Link}
+          to="/search"
+          aria-label={translate('menu.search')}
+        >
+          <SearchIcon />
+        </IconButton>
+      ) : (
+        <>
+          <SearchBox className={classes.search} />
+          <span className={classes.spacer} />
+          <ThemeToggle />
+        </>
+      )}
+    </RAAppBar>
+  )
+}
 
 export default AppBar

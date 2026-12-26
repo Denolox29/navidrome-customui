@@ -13,4 +13,11 @@ const keyMap = {
   }),
 }
 
+// The arrow keys are also global shortcuts for the previous and next song
+export const stopArrowKeys = (e) => {
+  if (e.key.startsWith('Arrow')) {
+    e.stopPropagation()
+  }
+}
+
 export { keyMap }

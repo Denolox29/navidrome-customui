@@ -8,24 +8,43 @@ import {
   useTranslate,
 } from 'react-admin'
 import { useHistory } from 'react-router-dom'
+import AddIcon from '@material-ui/icons/Add'
+import { makeStyles } from '@material-ui/core/styles'
 import QueueMusicIcon from '@material-ui/icons/QueueMusic'
-import { Typography } from '@material-ui/core'
+import { IconButton, Typography } from '@material-ui/core'
 import QueueMusicOutlinedIcon from '@material-ui/icons/QueueMusicOutlined'
 import FavoriteIcon from '@material-ui/icons/Favorite'
 import FavoriteBorderIcon from '@material-ui/icons/FavoriteBorder'
 import { BiListUl } from 'react-icons/bi'
 import { useDrop } from 'react-dnd'
 import SubMenu from './SubMenu'
-import { canChangeTracks, OverflowTooltip, useRefreshOnEvents } from '../common'
+import {
+  canChangeTracks,
+  CoverThumb,
+  OverflowTooltip,
+  PlaylistContextMenu,
+  useRefreshOnEvents,
+} from '../common'
+import CreatePlaylistDialog from '../playlist/CreatePlaylistDialog'
 import { DraggableTypes } from '../consts'
 import { setSidebarPlaylistsOnlyFavourites } from '../actions'
 import config from '../config'
+
+const useStyles = makeStyles((theme) => ({
+  // Songs can be dropped here
+  dropTarget: {
+    borderRadius: 6,
+    boxShadow: `inset 0 0 0 2px ${theme.palette.primary.main}`,
+  },
+}))
 
 const PlaylistMenuItemLink = ({ pls, sidebarIsOpen }) => {
   const dataProvider = useDataProvider()
   const notify = useNotify()
 
-  const [, dropRef] = useDrop(() => ({
+  const classes = useStyles()
+  const [{ isOver }, dropRef] = useDrop(() => ({
+    collect: (monitor) => ({ isOver: monitor.isOver() && monitor.canDrop() }),
     accept: canChangeTracks(pls) ? DraggableTypes.ALL : [],
     drop: (item) =>
       dataProvider
@@ -41,18 +60,26 @@ const PlaylistMenuItemLink = ({ pls, sidebarIsOpen }) => {
   }))
 
   return (
-    <MenuItemLink
-      to={`/playlist/${pls.id}/show`}
-      primaryText={
-        <OverflowTooltip title={pls.name} placement="right">
-          <Typography variant="inherit" noWrap ref={dropRef}>
-            {pls.name}
-          </Typography>
-        </OverflowTooltip>
-      }
-      sidebarIsOpen={sidebarIsOpen}
-      dense={false}
-    />
+    <div
+      ref={dropRef}
+      data-context-area
+      className={isOver ? classes.dropTarget : undefined}
+    >
+      <MenuItemLink
+        to={`/playlist/${pls.id}/show`}
+        primaryText={
+          <OverflowTooltip title={pls.name} placement="right">
+            <Typography variant="inherit" noWrap>
+              {pls.name}
+            </Typography>
+          </OverflowTooltip>
+        }
+        leftIcon={<CoverThumb record={pls} size={32} />}
+        sidebarIsOpen={sidebarIsOpen}
+        dense={false}
+      />
+      <PlaylistContextMenu record={pls} hideButton />
+    </div>
   )
 }
 
@@ -79,6 +106,7 @@ const PlaylistsSubMenu = ({ state, setState, sidebarIsOpen, dense }) => {
       .join(',')
   }, [playlistData])
   const [refreshCount, setRefreshCount] = useState(0)
+  const [creating, setCreating] = useState(false)
 
   // Only the favourites-only view depends on star state changing elsewhere;
   // when showing all playlists a star event from another client changes nothing
@@ -135,7 +163,10 @@ const PlaylistsSubMenu = ({ state, setState, sidebarIsOpen, dense }) => {
   }
 
   const onPlaylistConfig = useCallback(
-    () => history.push('/playlist'),
+    (e) => {
+      e.stopPropagation()
+      history.push('/playlist')
+    },
     [history],
   )
 
@@ -152,8 +183,19 @@ const PlaylistsSubMenu = ({ state, setState, sidebarIsOpen, dense }) => {
         name={'menu.playlists'}
         icon={<QueueMusicIcon />}
         dense={dense}
-        actionIcon={<BiListUl />}
-        onAction={onPlaylistConfig}
+        actionIcon={<AddIcon fontSize={'small'} />}
+        actionTitle={translate('resources.playlist.actions.new')}
+        onAction={() => setCreating(true)}
+        extraActions={
+          <IconButton
+            size={'small'}
+            title={translate('menu.managePlaylists')}
+            aria-label={translate('menu.managePlaylists')}
+            onClick={onPlaylistConfig}
+          >
+            <BiListUl />
+          </IconButton>
+        }
         onSecondaryAction={
           config.enableFavourites ? handleToggleFavourites : undefined
         }
@@ -181,6 +223,10 @@ const PlaylistsSubMenu = ({ state, setState, sidebarIsOpen, dense }) => {
           {sharedPlaylists.map(renderPlaylistMenuItemLink)}
         </SubMenu>
       )}
+      <CreatePlaylistDialog
+        open={creating}
+        onClose={() => setCreating(false)}
+      />
     </>
   )
 }

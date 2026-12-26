@@ -6,6 +6,7 @@ import {
   NumberField,
   useDataProvider,
   useNotify,
+  useRefresh,
   useVersion,
   useListContext,
   FunctionField,
@@ -17,7 +18,6 @@ import { makeStyles } from '@material-ui/core/styles'
 import ReactDragListView from 'react-drag-listview'
 import {
   DurationField,
-  SongInfo,
   SongContextMenu,
   SongDatagrid,
   SongTitleField,
@@ -31,7 +31,6 @@ import {
 import { AlbumLinkField } from '../song/AlbumLinkField'
 import { playTracks } from '../actions'
 import PlaylistSongBulkActions from './PlaylistSongBulkActions'
-import ExpandInfoDialog from '../dialogs/ExpandInfoDialog'
 import config from '../config'
 
 const useStyles = makeStyles(
@@ -99,6 +98,7 @@ const PlaylistSongs = ({ playlistId, readOnly, actions, ...props }) => {
   const dispatch = useDispatch()
   const dataProvider = useDataProvider()
   const notify = useNotify()
+  const refresh = useRefresh()
   const version = useVersion()
   // The rows are stored as playlistTrack, not song: their ids are playlist entries.
   useResourceRefresh('playlistTrack', 'song', 'playlist')
@@ -115,6 +115,22 @@ const PlaylistSongs = ({ playlistId, readOnly, actions, ...props }) => {
       }
     },
     [playlistId, refetch],
+  )
+
+  const removeTrack = useCallback(
+    (record) =>
+      dataProvider
+        .deleteMany('playlistTrack', {
+          ids: [record.id],
+          filter: { playlist_id: playlistId },
+        })
+        .then(() => {
+          notify('resources.playlist.message.songRemoved', 'info')
+          // Refreshes the header and the sidebar too, not only the rows
+          refresh()
+        })
+        .catch(() => notify('ra.page.error', 'warning')),
+    [dataProvider, notify, playlistId, refresh],
   )
 
   const reorder = useCallback(
@@ -147,7 +163,9 @@ const PlaylistSongs = ({ playlistId, readOnly, actions, ...props }) => {
   const toggleableFields = useMemo(() => {
     return {
       trackNumber: isDesktop && <TextField source="id" label={'#'} />,
-      title: <SongTitleField source="title" showTrackNumbers={false} />,
+      title: (
+        <SongTitleField source="title" showTrackNumbers={false} showCover />
+      ),
       album: isDesktop && <AlbumLinkField source="album" />,
       artist: isDesktop && <ArtistLinkField source="artist" />,
       albumArtist: isDesktop && <ArtistLinkField source="albumArtist" />,
@@ -193,7 +211,6 @@ const PlaylistSongs = ({ playlistId, readOnly, actions, ...props }) => {
       'playDate',
       'albumArtist',
       'genre',
-      'rating',
     ],
   })
 
@@ -233,6 +250,7 @@ const PlaylistSongs = ({ playlistId, readOnly, actions, ...props }) => {
               {columns}
               <SongContextMenu
                 onAddToPlaylist={onAddToPlaylist}
+                onRemoveFromPlaylist={readOnly ? undefined : removeTrack}
                 showLove={true}
                 className={classes.contextMenu}
               />
@@ -240,7 +258,6 @@ const PlaylistSongs = ({ playlistId, readOnly, actions, ...props }) => {
           </ReorderableList>
         </Card>
       </div>
-      <ExpandInfoDialog content={<SongInfo />} />
       {React.cloneElement(props.pagination, listContext)}
     </>
   )

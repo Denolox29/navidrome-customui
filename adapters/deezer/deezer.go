@@ -149,17 +149,13 @@ func (s *deezerAgent) searchArtist(ctx context.Context, name string) (*Artist, e
 		}
 	}
 
-	// Deezer's RANKING order isn't reliable for homonyms: rank name matches
-	// ahead of non-matches, prefer an exact-case match, then the most fans.
+	// Deezer's RANKING order isn't reliable for homonyms: rank name matches ahead of non-matches, then
+	// the most fans. The case is not compared: an empty "twenty one pilots" would beat the real band.
 	rank := func(a Artist) int {
-		switch {
-		case a.Name == name:
-			return 2
-		case strings.EqualFold(a.Name, name):
+		if strings.EqualFold(a.Name, name) {
 			return 1
-		default:
-			return 0
 		}
+		return 0
 	}
 	slices.SortFunc(artists, func(a, b Artist) int {
 		return cmp.Or(

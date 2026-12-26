@@ -151,7 +151,7 @@ const Cover = withContentRect('bounds')(({
   )
 })
 
-const AlbumGridTile = ({ showArtist, record, basePath, ...props }) => {
+export const AlbumGridTile = ({ showArtist, record, basePath, ...props }) => {
   const classes = useStyles()
   const isDesktop = useMediaQuery((theme) => theme.breakpoints.up('md'), {
     noSsr: true,

@@ -1,5 +1,5 @@
-import React from 'react'
-import PropTypes from 'prop-types'
+import React, { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { RecordContextProvider, useTranslate } from 'react-admin'
 import {
@@ -10,11 +10,19 @@ import {
   DialogTitle,
 } from '@material-ui/core'
 import { closeExtendedInfoDialog } from '../actions'
+import { SongInfo } from '../common'
+import AlbumInfo from '../album/AlbumInfo'
 
-const ExpandInfoDialog = ({ title, content }) => {
+const ExpandInfoDialog = () => {
   const { open, record } = useSelector((state) => state.expandInfoDialog)
   const dispatch = useDispatch()
   const translate = useTranslate()
+  const { pathname } = useLocation()
+
+  // Links inside the dialog lead to another page
+  useEffect(() => {
+    dispatch(closeExtendedInfoDialog())
+  }, [dispatch, pathname])
 
   const handleClose = (e) => {
     dispatch(closeExtendedInfoDialog())
@@ -30,12 +38,13 @@ const ExpandInfoDialog = ({ title, content }) => {
       maxWidth={'md'}
     >
       <DialogTitle id="info-dialog-album">
-        {translate(title || 'resources.song.actions.info')}
+        {translate('resources.song.actions.info')}
       </DialogTitle>
       <DialogContent>
         {record && (
           <RecordContextProvider value={record}>
-            {content}
+            {/* Songs have a title, albums a name */}
+            {record.title === undefined ? <AlbumInfo /> : <SongInfo />}
           </RecordContextProvider>
         )}
       </DialogContent>
@@ -46,11 +55,6 @@ const ExpandInfoDialog = ({ title, content }) => {
       </DialogActions>
     </Dialog>
   )
-}
-
-ExpandInfoDialog.propTypes = {
-  title: PropTypes.string,
-  content: PropTypes.object.isRequired,
 }
 
 export default ExpandInfoDialog

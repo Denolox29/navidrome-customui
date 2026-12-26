@@ -8,7 +8,6 @@ vi.mock('../common', () => ({
   RatingField: () => null,
   ImageUploadOverlay: () => null,
 }))
-vi.mock('../dialogs/ExpandInfoDialog', () => ({ default: () => null }))
 
 describe('DesktopArtistDetails', () => {
   it('shows the line breaks of the biography', () => {

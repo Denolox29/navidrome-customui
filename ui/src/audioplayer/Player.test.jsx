@@ -10,7 +10,7 @@ import subsonic from '../subsonic'
 
 const music = vi.hoisted(() => ({ mounts: 0, props: null }))
 
-vi.mock('navidrome-music-player', async () => {
+vi.mock('./PlayerEngine', async () => {
   const { useEffect } = await import('react')
   const MusicPlayer = (props) => {
     music.props = props
@@ -28,7 +28,6 @@ vi.mock('react-admin', async () => ({
   useTranslate: () => (key) => key,
 }))
 vi.mock('../themes/useCurrentTheme', () => ({ default: () => ({}) }))
-vi.mock('./PlayerToolbar', () => ({ default: () => null }))
 vi.mock('../transcode', () => ({
   detectBrowserProfile: () => null,
   decisionService: {

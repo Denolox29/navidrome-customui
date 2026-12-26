@@ -67,6 +67,48 @@ var _ = Describe("PlaylistRepository - Smart Playlists", func() {
 		Entry("explicit secondary key", "title,id", []string{"tie-a", "tie-b"}),
 	)
 
+	It("suggests unheard tracks by genre and artist, from the owner's own ratings and plays", func() {
+		store := newSQLStore(testDB())
+		genres := map[string]model.Tag{}
+		for _, name := range []string{"Affinity Good", "Affinity Bad"} {
+			genres[name] = model.NewTag(model.TagGenre, name)
+			Expect(store.Tag().Add(ctx, 1, genres[name])).To(Succeed())
+		}
+		put := func(id, genre, artistID string) {
+			mf := model.MediaFile{ID: id, LibraryID: 1, Path: "affinity/" + id, Title: id, Comment: "affinity"}
+			if genre != "" {
+				mf.Tags = model.Tags{model.TagGenre: []string{genre}}
+			}
+			if artistID != "" {
+				mf.ArtistID = artistID
+				mf.Participants = model.Participants{model.RoleArtist: {{Artist: model.Artist{ID: artistID, Name: artistID}}}}
+			}
+			Expect(store.MediaFile().Put(ctx, &mf)).To(Succeed())
+			DeferCleanup(func() { _ = store.MediaFile().Delete(ctx, id) })
+		}
+		put("aff-rated-good", "Affinity Good", "3")
+		put("aff-rated-bad", "Affinity Bad", "")
+		put("aff-same-genre", "Affinity Good", "")
+		put("aff-same-artist", "", "3")
+		put("aff-bad-genre", "Affinity Bad", "")
+		put("aff-unknown", "", "")
+		Expect(store.MediaFile().SetRating(ctx, 5, "aff-rated-good")).To(Succeed())
+		Expect(store.MediaFile().SetRating(ctx, 1, "aff-rated-bad")).To(Succeed())
+
+		rules := &criteria.Criteria{Expression: criteria.All{
+			criteria.Is{"comment": "affinity"}, criteria.Gt{"affinity": 0}, criteria.Is{"rating": 0},
+		}, Sort: "-affinity", Limit: 10}
+		Expect(trackIDsOf(rules)).To(ConsistOf("aff-same-genre", "aff-same-artist"))
+
+		ctx = request.WithUser(ctx, model.User{ID: "2222", UserName: "regular-user", IsAdmin: true})
+		pls := model.Playlist{Name: "Other", OwnerID: "2222", Rules: rules}
+		Expect(repo.Put(ctx, &pls)).To(Succeed())
+		DeferCleanup(func() { _ = repo.Delete(ctx, pls.ID) })
+		other, err := repo.GetWithTracks(ctx, pls.ID, true, false)
+		Expect(err).ToNot(HaveOccurred())
+		Expect(other.Tracks).To(BeEmpty())
+	})
+
 	It("refreshes available tracks sorted by title and ID without joining annotations", func() {
 		spy := &querySpy{DBTX: testDB()}
 		repo = newSQLStore(spy).Playlist()

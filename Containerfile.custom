@@ -1,0 +1,24 @@
+# Image of this fork, for Podman and Docker (the upstream Dockerfile needs BuildKit):
+#   podman build -f Containerfile.custom -t navidrome-custom .
+FROM docker.io/library/node:lts-alpine AS ui
+WORKDIR /app
+COPY ui/package.json ui/package-lock.json ./
+COPY ui/bin/ ./bin/
+RUN npm ci
+COPY ui/ ./
+RUN npm run build -- --outDir=/build
+
+FROM docker.io/library/golang:1.27-alpine AS build
+RUN apk add --no-cache gcc musl-dev zlib-dev git
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+COPY --from=ui /build ./ui/build
+RUN CGO_ENABLED=1 go build -tags="$(./release/build-tags.sh)" \
+    -ldflags="-w -s -X github.com/navidrome/navidrome/consts.gitTag=custom" \
+    -o /out/navidrome .
+
+# The official image brings the runtime dependencies, such as ffmpeg
+FROM docker.io/deluan/navidrome:develop
+COPY --from=build /out/navidrome /app/navidrome

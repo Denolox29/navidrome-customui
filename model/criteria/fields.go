@@ -70,6 +70,7 @@ var fieldMap = map[string]FieldInfo{
 	"playcount":            {},
 	"rating":               {},
 	"averagerating":        {Numeric: true},
+	"affinity":             {Numeric: true}, // how well the track fits what the user rated, loved and played
 	"albumrating":          {},
 	"albumloved":           {Boolean: true},
 	"albumplaycount":       {},
