@@ -114,16 +114,17 @@ func mediaFileSorts() map[string]SQL {
 
 var mediaFileRestFilters = sync.OnceValue(func() map[string]filterFunc {
 	filters := map[string]filterFunc{
-		"id":         idFilter("media_file"),
-		"title":      fullTextFilter("media_file", "mbz_recording_id", "mbz_release_track_id"),
-		"starred":    annotationBoolFilter("starred"),
-		"has_rating": annotationBoolFilter("rating"),
-		"hidden":     hiddenFilter,
-		"genre_id":   genreFilter(SongFilters),
-		"missing":    booleanFilter,
-		"artists_id": mediaFileArtistFilter,
-		"library_id": libraryIdFilter,
-		"path":       startsWithFilter("media_file.path"),
+		"id":              idFilter("media_file"),
+		"title":           fullTextFilter("media_file", "mbz_recording_id", "mbz_release_track_id"),
+		"starred":         annotationBoolFilter("starred"),
+		"has_rating":      annotationBoolFilter("rating"),
+		"recently_played": recentlyPlayedFilter,
+		"hidden":          hiddenFilter,
+		"genre_id":        genreFilter(SongFilters),
+		"missing":         booleanFilter,
+		"artists_id":      mediaFileArtistFilter,
+		"library_id":      libraryIdFilter,
+		"path":            startsWithFilter("media_file.path"),
 	}
 	for tag := range model.TagMappings() {
 		if _, exists := filters[string(tag)]; !exists {

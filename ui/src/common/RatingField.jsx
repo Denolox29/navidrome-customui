@@ -27,6 +27,7 @@ export const RatingField = ({
   className,
   size,
   color,
+  name,
   ...rest
 }) => {
   const record = useRecordContext(rest) || {}
@@ -56,7 +57,7 @@ export const RatingField = ({
       }
     >
       <Rating
-        name={record.mediaFileId || record.id}
+        name={name || record.mediaFileId || record.id}
         className={clsx(
           className,
           classes.rating,
@@ -76,6 +77,8 @@ RatingField.propTypes = {
   record: PropTypes.object,
   visible: PropTypes.bool,
   size: PropTypes.string,
+  // Needed where the same song has its stars on the page twice
+  name: PropTypes.string,
 }
 
 RatingField.defaultProps = {

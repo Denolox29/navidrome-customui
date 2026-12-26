@@ -20,6 +20,7 @@ import FavoriteIcon from '@material-ui/icons/Favorite'
 import { withWidth } from '@material-ui/core'
 import {
   List,
+  ListTabs,
   Pagination,
   Title,
   useAlbumsPerPage,
@@ -32,7 +33,6 @@ import AlbumTableView from './AlbumTableView'
 import AlbumGridView from './AlbumGridView'
 import { useRollChanged } from './useRollChanged'
 import albumLists, { defaultAlbumList } from './albumLists'
-import AlbumListTabs from './AlbumListTabs'
 import config from '../config'
 import { humanize } from 'inflection'
 import { makeStyles } from '@material-ui/core/styles'
@@ -192,6 +192,10 @@ const AlbumListPagination = ({ albumListType, seed, shownSeed, ...rest }) => {
   return <Pagination {...rest} />
 }
 
+const albumLinks = Object.fromEntries(
+  Object.keys(albumLists).map((type) => [type, `/album/${type}`]),
+)
+
 const randomStartingSeed = Math.random().toString()
 
 const AlbumList = (props) => {
@@ -244,7 +248,7 @@ const AlbumList = (props) => {
 
   return (
     <>
-      <AlbumListTabs current={albumListType} />
+      <ListTabs links={albumLinks} current={albumListType} />
       <List
         {...props}
         exporter={false}

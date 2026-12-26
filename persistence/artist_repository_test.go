@@ -632,6 +632,29 @@ var _ = Describe("ArtistRepository", func() {
 					Expect(count).To(Equal(int64(1)))
 				})
 
+				It("sorts randomly by seed", func() {
+					orders := map[string]bool{}
+					for i := range 20 {
+						artists, err := repo.(*artistRepository).ReadAll(ctx, rest.QueryOptions{
+							Sort: "random", Filters: map[string]any{"seed": fmt.Sprint(i)},
+						})
+						Expect(err).ToNot(HaveOccurred())
+						orders[strings.Join(slice.Map(artists, func(a model.Artist) string { return a.ID }), ",")] = true
+					}
+					Expect(len(orders)).To(BeNumerically(">", 1))
+				})
+
+				It("counts only played artists with recently_played", func() {
+					played := rest.QueryOptions{Filters: map[string]any{"recently_played": "true"}}
+					r := repo.(*artistRepository)
+					Expect(r.Count(ctx, played)).To(BeZero())
+					Expect(repo.IncPlayCount(ctx, "2", time.Now())).To(Succeed())
+					DeferCleanup(func() {
+						_, _ = r.executeSQL(ctx, sqlb.Delete("annotation").Where(sqlb.Eq{"item_id": "2", "item_type": "artist"}))
+					})
+					Expect(r.Count(ctx, played)).To(Equal(int64(1)))
+				})
+
 				It("counts with has_rating=false without a 'no such column' error (join kept)", func() {
 					count, err := repo.CountAll(ctx, model.QueryOptions{
 						Filters: annotationBoolFilter("rating")("rating", "false"),

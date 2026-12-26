@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import {
   AutocompleteArrayInput,
   Filter,
@@ -18,6 +18,7 @@ import {
   DateField,
   DurationField,
   List,
+  ListTabs,
   SongContextMenu,
   SongDatagrid,
   SongTitleField,
@@ -29,9 +30,13 @@ import {
   defaultRowsPerPageOptions,
   getStoredPerPage,
   QuickFilter,
+  currentView,
+  listViews,
+  useListParams,
+  useRandomSeed,
+  viewLinks,
 } from '../common'
-import { useDispatch, useSelector } from 'react-redux'
-import { useLocation } from 'react-router-dom'
+import { useDispatch } from 'react-redux'
 import { makeStyles } from '@material-ui/core/styles'
 import FavoriteBorderIcon from '@material-ui/icons/FavoriteBorder'
 import { playTracks } from '../actions'
@@ -150,30 +155,13 @@ const SongRows = (props) => {
   )
 }
 
-// Whether the filter for hidden songs is on. The address has the newer filter, the store the last one used.
-const useShowsHidden = () => {
-  const address = new URLSearchParams(useLocation().search).get('filter')
-  const stored = useSelector(
-    (state) => state.admin.resources.song?.list.params.filter,
-  )
-  try {
-    return Boolean((address ? JSON.parse(address) : stored)?.hidden)
-  } catch {
-    return false
-  }
-}
-
-// Kept while the app is open: coming back to the list, or a reload of its data, shows the same order
-let randomSeed = Math.random().toString()
+const songViews = listViews('title', 'recently_added')
+const songLinks = viewLinks('song', songViews)
 
 const SongList = (props) => {
   const classes = useStyles()
-  const showsHidden = useShowsHidden()
-  const [seed, setSeed] = useState(randomSeed)
-  const shuffle = () => {
-    randomSeed = Math.random().toString()
-    setSeed(randomSeed)
-  }
+  const params = useListParams('song', 'title')
+  const [seed, shuffle] = useRandomSeed('song')
   const isXsmall = useMediaQuery((theme) => theme.breakpoints.down('xs'))
   const isDesktop = useMediaQuery((theme) => theme.breakpoints.up('md'))
   useResourceRefresh('song')
@@ -252,13 +240,18 @@ const SongList = (props) => {
 
   return (
     <>
+      <ListTabs
+        links={songLinks}
+        current={currentView(songViews, params)}
+        onSelect={(type) => type === 'random' && shuffle()}
+      />
       <List
         {...props}
         sort={{ field: 'title', order: 'ASC' }}
         exporter={false}
         bulkActionButtons={!isXsmall && <SongBulkActions />}
-        actions={<SongListActions onShuffle={shuffle} />}
-        filter={{ seed, hidden: showsHidden }}
+        actions={<SongListActions />}
+        filter={{ seed, hidden: Boolean(params.filter.hidden) }}
         filters={<SongFilter />}
         perPage={getStoredPerPage(
           'song',

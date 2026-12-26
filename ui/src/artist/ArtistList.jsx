@@ -8,9 +8,7 @@ import {
   FunctionField,
   NumberField,
   SearchInput,
-  SelectInput,
   TextField,
-  useTranslate,
   NullableBooleanInput,
   usePermissions,
 } from 'react-admin'
@@ -24,16 +22,21 @@ import {
   ArtistContextMenu,
   ArtworkAvatar,
   List,
+  ListTabs,
   useGetHandleArtistClick,
   RatingField,
   useSelectedFields,
   useResourceRefresh,
+  currentView,
+  listViews,
+  useListParams,
+  useRandomSeed,
+  viewLinks,
 } from '../common'
 import config from '../config'
 import ArtistListActions from './ArtistListActions'
 import ArtistSimpleList from './ArtistSimpleList'
 import { DraggableTypes } from '../consts'
-import en from '../i18n/en.json'
 import { formatBytes } from '../utils/index.js'
 
 const useStyles = makeStyles({
@@ -67,25 +70,18 @@ const useStyles = makeStyles({
   },
 })
 
+// Album artists and artists, without composers, producers and other credits
+const ROLE = 'maincredit'
+
+const artistViews = listViews('name', 'created_at')
+const artistLinks = viewLinks('artist', artistViews)
+
 const ArtistFilter = (props) => {
-  const translate = useTranslate()
   const { permissions } = usePermissions()
   const isAdmin = permissions === 'admin'
-  const rolesObj = en?.resources?.artist?.roles
-  const roles = Object.keys(rolesObj).reduce((acc, role) => {
-    acc.push({
-      id: role,
-      name: translate(`resources.artist.roles.${role}`, {
-        smart_count: 2,
-      }),
-    })
-    return acc
-  }, [])
-  roles?.sort((a, b) => a.name.localeCompare(b.name))
   return (
     <Filter {...props} variant={'outlined'}>
       <SearchInput id="search" source="name" alwaysOn />
-      <SelectInput source="role" choices={roles} alwaysOn />
       {config.enableFavourites && (
         <NullableBooleanInput
           source="starred"
@@ -127,18 +123,13 @@ const ArtistDatagrid = (props) => (
 )
 
 const ArtistListView = ({ hasShow, hasEdit, hasList, width, ...rest }) => {
-  const { filterValues } = rest
   const classes = useStyles()
   const handleArtistLink = useGetHandleArtistClick(width)
   const history = useHistory()
   const isXsmall = useMediaQuery((theme) => theme.breakpoints.down('xs'))
   useResourceRefresh('artist')
 
-  const role = filterValues?.role
-  const getCounter = (record, counter) => {
-    if (!record) return undefined
-    return role ? record?.stats?.[role]?.[counter] : record?.[counter]
-  }
+  const getCounter = (record, counter) => record?.stats?.[ROLE]?.[counter]
   const getAlbumCount = (record) => getCounter(record, 'albumCount')
   const getSongCount = (record) => getCounter(record, 'songCount')
   const getSize = (record) => {
@@ -206,15 +197,22 @@ const ArtistListView = ({ hasShow, hasEdit, hasList, width, ...rest }) => {
 }
 
 const ArtistList = (props) => {
+  const params = useListParams('artist', 'name')
+  const [seed, shuffle] = useRandomSeed('artist')
   return (
     <>
+      <ListTabs
+        links={artistLinks}
+        current={currentView(artistViews, params)}
+        onSelect={(type) => type === 'random' && shuffle()}
+      />
       <List
         {...props}
         sort={{ field: 'name', order: 'ASC' }}
         exporter={false}
         bulkActionButtons={false}
         filters={<ArtistFilter />}
-        filterDefaultValues={{ role: 'albumartist' }}
+        filter={{ seed, role: ROLE }}
         actions={<ArtistListActions />}
       >
         <ArtistListView {...props} />

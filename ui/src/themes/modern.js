@@ -107,7 +107,7 @@ export const modernTheme = ({
             textDecoration: 'underline',
           },
         },
-        head: { color: muted, fontWeight: 500 },
+        head: { color: muted, fontWeight: 'bold', whiteSpace: 'nowrap' },
         stickyHeader: { backgroundColor: panel },
         sizeSmall: { padding: '7px 16px 7px 12px' },
       },

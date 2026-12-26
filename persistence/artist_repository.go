@@ -127,16 +127,18 @@ func (a *dbArtist) PostValues(m map[SQL]any) error {
 func newArtistRepository(db DBTX, artwork model.ArtworkRepository) model.ArtistRepository {
 	r := newRepository[model.Artist](db, "artist", tableConfig{
 		filters: map[string]filterFunc{
-			"id":         idFilter("artist"),
-			"name":       fullTextFilter("artist", "mbz_artist_id"),
-			"starred":    annotationBoolFilter("starred"),
-			"has_rating": annotationBoolFilter("rating"),
-			"role":       roleFilter,
-			"missing":    booleanFilter,
-			"library_id": artistLibraryIdFilter,
+			"id":              idFilter("artist"),
+			"name":            fullTextFilter("artist", "mbz_artist_id"),
+			"starred":         annotationBoolFilter("starred"),
+			"has_rating":      annotationBoolFilter("rating"),
+			"recently_played": recentlyPlayedFilter,
+			"role":            roleFilter,
+			"missing":         booleanFilter,
+			"library_id":      artistLibraryIdFilter,
 		},
 		sorts: map[string]SQL{ //nolint:gosec
 			"name":        "order_artist_name",
+			"random":      "random",
 			"starred_at":  "starred, starred_at",
 			"rated_at":    "rating, rated_at",
 			"song_count":  "stats->>'total'->>'m'",

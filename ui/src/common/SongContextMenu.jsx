@@ -37,6 +37,7 @@ import { LoveButton } from './LoveButton'
 import config from '../config'
 import { playSimilar } from './playbackActions.js'
 import { MenuEntry } from './MenuEntry'
+import { RatingMenuEntry } from './RatingMenuEntry'
 import { isCurrentPage, visibleOptions } from './menuOptions'
 import { useRedirect } from 'react-admin'
 import { useRightClickMenu } from './useRightClickMenu'
@@ -160,6 +161,10 @@ export const SongContextMenu = ({
       icon: <RiDeleteBinLine />,
       label: translate('resources.song.actions.removeFromPlaylist'),
       action: (record) => onRemoveFromPlaylist(record),
+    },
+    rating: {
+      enabled: config.enableStarRating && !record?.missing,
+      group: 'collect',
     },
     toggleHidden: {
       enabled: !record?.missing,
@@ -348,15 +353,19 @@ export const SongContextMenu = ({
         {...rightClick.menuProps}
         {...playerMenu?.menuProps}
       >
-        {visibleOptions(options).map(([key, { icon, label }, divider]) => (
-          <MenuEntry
-            key={key}
-            icon={icon}
-            label={label}
-            divider={divider}
-            onClick={(e) => handleItemClick(key, e)}
-          />
-        ))}
+        {visibleOptions(options).map(([key, { icon, label }, divider]) =>
+          key === 'rating' ? (
+            <RatingMenuEntry key={key} record={record} divider={divider} />
+          ) : (
+            <MenuEntry
+              key={key}
+              icon={icon}
+              label={label}
+              divider={divider}
+              onClick={(e) => handleItemClick(key, e)}
+            />
+          ),
+        )}
       </Menu>
       <Menu
         anchorEl={playlistAnchorEl}

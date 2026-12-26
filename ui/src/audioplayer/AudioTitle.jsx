@@ -1,7 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import clsx from 'clsx'
-import { QualityInfo } from '../common'
+import { ArtistLinkField, QualityInfo } from '../common'
 import { decisionService } from '../transcode'
 import useStyle from './styles'
 import { useDrag } from 'react-dnd'
@@ -53,28 +53,50 @@ const AudioTitle = React.memo(
         ? `/playlist/${song.playlistId}/show`
         : `/album/${song.albumId}/show`
 
+    const hasArtistLink = song.artistId || song.participants?.artist?.length > 0
+
     return (
-      <Link
-        to={linkTo}
-        className={classes.audioTitle}
-        ref={dragSongRef}
-        onClick={onClick}
-      >
-        <span className={clsx(classes.songTitle, 'songTitle')}>{title}</span>
-        <span className={classes.songInfo}>
-          <span className={'songArtist'}>{song.artist}</span>
+      <div className={classes.audioTitle} ref={dragSongRef}>
+        <Link
+          to={linkTo}
+          className={clsx(classes.songTitle, 'songTitle')}
+          onClick={onClick}
+        >
+          {title}
+        </Link>
+        {/* Capture, as the artist links stop their clicks */}
+        <div
+          className={classes.songInfo}
+          onClickCapture={(e) => e.target.closest('a') && onClick?.()}
+        >
+          <span className={'songArtist'}>
+            {hasArtistLink ? (
+              <ArtistLinkField record={song} source="artist" />
+            ) : (
+              song.artist
+            )}
+          </span>
           {song.album && (
             <>
               {' · '}
-              <span className={'songAlbum'}>{song.album}</span>
+              {song.albumId ? (
+                <Link
+                  to={`/album/${song.albumId}/show`}
+                  className={'songAlbum'}
+                >
+                  {song.album}
+                </Link>
+              ) : (
+                <span className={'songAlbum'}>{song.album}</span>
+              )}
             </>
           )}
           {song.year ? ` · ${song.year}` : ''}
-        </span>
+        </div>
         {showQuality && (
           <QualityInfo record={qi} {...gainInfo} {...transcodeProps} />
         )}
-      </Link>
+      </div>
     )
   },
 )

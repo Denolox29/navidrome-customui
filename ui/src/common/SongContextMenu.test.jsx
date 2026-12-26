@@ -6,7 +6,10 @@ import { SongContextMenu } from './SongContextMenu'
 import subsonic from '../subsonic'
 
 vi.mock('../subsonic', () => ({
-  default: { getSimilarSongs2: vi.fn() },
+  default: {
+    getSimilarSongs2: vi.fn(),
+    setRating: vi.fn().mockResolvedValue({}),
+  },
 }))
 
 vi.mock('../config', () => ({
@@ -15,6 +18,7 @@ vi.mock('../config', () => ({
     enableFavourites: true,
     enableSharing: true,
     enableExternalServices: true,
+    enableStarRating: true,
   },
 }))
 
@@ -130,6 +134,25 @@ describe('SongContextMenu', () => {
     await waitFor(() => expect(mockRefresh).toHaveBeenCalled())
     expect(setSongHidden).toHaveBeenCalledWith('s9', next)
     expect(getOne).toHaveBeenCalledWith('song', { id: 's9' })
+  })
+
+  it('rates the song of a playlist row and stays open', async () => {
+    render(
+      <TestContext>
+        <SongContextMenu
+          record={{ id: '3', mediaFileId: 's9', rating: 2 }}
+          resource="playlistTrack"
+        />
+      </TestContext>,
+    )
+    fireEvent.click(screen.getAllByRole('button').at(-1))
+    fireEvent.click(await screen.findByLabelText('4 Stars'))
+    await waitFor(() => expect(getOne).toHaveBeenCalled())
+    expect(subsonic.setRating).toHaveBeenCalledWith('s9', 4)
+
+    const entry = screen.getByLabelText('resources.song.fields.rating: 2')
+    fireEvent.keyDown(entry, { key: 'ArrowRight' })
+    expect(subsonic.setRating).toHaveBeenCalledWith('s9', 3)
   })
 
   it('hides "Show in Playlist" when the song is in none', async () => {
