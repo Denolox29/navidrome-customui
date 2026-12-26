@@ -28,8 +28,10 @@ import {
   PathField,
   defaultRowsPerPageOptions,
   getStoredPerPage,
+  QuickFilter,
 } from '../common'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { useLocation } from 'react-router-dom'
 import { makeStyles } from '@material-ui/core/styles'
 import FavoriteBorderIcon from '@material-ui/icons/FavoriteBorder'
 import { playTracks } from '../actions'
@@ -124,6 +126,11 @@ const SongFilter = (props) => {
           label={<FavoriteIcon fontSize={'small'} />}
         />
       )}
+      <QuickFilter
+        source="hidden"
+        label="resources.song.fields.hidden"
+        defaultValue={true}
+      />
       {isAdmin && <NullableBooleanInput source="missing" />}
     </Filter>
   )
@@ -143,11 +150,25 @@ const SongRows = (props) => {
   )
 }
 
+// Whether the filter for hidden songs is on. The address has the newer filter, the store the last one used.
+const useShowsHidden = () => {
+  const address = new URLSearchParams(useLocation().search).get('filter')
+  const stored = useSelector(
+    (state) => state.admin.resources.song?.list.params.filter,
+  )
+  try {
+    return Boolean((address ? JSON.parse(address) : stored)?.hidden)
+  } catch {
+    return false
+  }
+}
+
 // Kept while the app is open: coming back to the list, or a reload of its data, shows the same order
 let randomSeed = Math.random().toString()
 
 const SongList = (props) => {
   const classes = useStyles()
+  const showsHidden = useShowsHidden()
   const [seed, setSeed] = useState(randomSeed)
   const shuffle = () => {
     randomSeed = Math.random().toString()
@@ -237,7 +258,7 @@ const SongList = (props) => {
         exporter={false}
         bulkActionButtons={!isXsmall && <SongBulkActions />}
         actions={<SongListActions onShuffle={shuffle} />}
-        filter={{ seed }}
+        filter={{ seed, hidden: showsHidden }}
         filters={<SongFilter />}
         perPage={getStoredPerPage(
           'song',

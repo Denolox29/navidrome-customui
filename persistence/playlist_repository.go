@@ -379,7 +379,7 @@ func (r *playlistRepository) enqueueCoverRebuild(ctx context.Context, id string)
 func (r *playlistRepository) tracksQuery(ctx context.Context, query SelectBuilder, id string) SelectBuilder {
 	query = r.applyLibraryFilter(ctx, query, "f")
 	userID := loggedUser(ctx).ID
-	return query.
+	return withSkipped(query, "f", userID).
 		Columns(
 			"coalesce(starred, 0) as starred",
 			"starred_at",

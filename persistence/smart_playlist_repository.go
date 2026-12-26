@@ -162,7 +162,7 @@ func (r *playlistRepository) resolvePercentageLimit(ctx context.Context, pls *mo
 		log.Error(ctx, "Error building smart playlist criteria", "playlist", pls.Name, "id", pls.ID, err)
 		return err
 	}
-	countSq = rulesSQL.applyFilterJoins(countSq.Where(cond), rulesSQL.expressionJoins(), userID)
+	countSq = rulesSQL.applyFilterJoins(countSq.Where(cond), rulesSQL.expressionJoins(), userID).Where(notSkipped(userID))
 
 	matching, err := r.queryValue[int64](ctx, countSq)
 	if err != nil {
@@ -194,7 +194,8 @@ func (r *playlistRepository) buildSmartPlaylistQuery(ctx context.Context, pls *m
 	} else {
 		sq = rules.applyRequiredJoins(sq, userID)
 	}
-	sq = r.applyLibraryFilter(ctx, sq, "media_file")
+	// After the joins, or its columns make the annotation join look needed
+	sq = r.applyLibraryFilter(ctx, sq, "media_file").Where(notSkipped(userID))
 	if rules.Limit > 0 {
 		sq = sq.Limit(uint64(rules.Limit)).Offset(uint64(rules.Offset))
 	}

@@ -11,6 +11,7 @@ import { ListenBrainzScrobbleToggle } from './ListenBrainzScrobbleToggle'
 import config from '../config'
 import { AutoplaySelect } from '../audioplayer/AutoplaySelect'
 import { ReplayGainToggle } from './ReplayGainToggle'
+import { SkipSettings } from './SkipSettings'
 
 const useStyles = makeStyles({
   root: { marginTop: '1em' },
@@ -32,6 +33,9 @@ const Personal = () => {
         <SelectDefaultView />
         <div className={classes.autoplay}>
           <AutoplaySelect id="autoplay" fullWidth />
+        </div>
+        <div className={classes.autoplay}>
+          <SkipSettings />
         </div>
         {config.enableReplayGain && <ReplayGainToggle />}
         <NotificationsToggle />

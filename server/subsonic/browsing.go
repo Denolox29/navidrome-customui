@@ -474,13 +474,18 @@ func (api *Router) buildAlbumDirectory(ctx context.Context, album *model.Album) 
 		return nil, err
 	}
 
-	dir.Child = slice.MapWithArg(mfs, ctx, childFromMediaFile)
+	dir.Child = slice.MapWithArg(withoutHidden(mfs), ctx, childFromMediaFile)
 	return dir, nil
+}
+
+// withoutHidden keeps apps from playing hidden songs with the album. Short songs stay, or albums look incomplete.
+func withoutHidden(mfs model.MediaFiles) model.MediaFiles {
+	return slice.Filter(mfs, func(mf model.MediaFile) bool { return !mf.Hidden })
 }
 
 func (api *Router) buildAlbum(ctx context.Context, album *model.Album, mfs model.MediaFiles) *responses.AlbumWithSongsID3 {
 	dir := &responses.AlbumWithSongsID3{}
 	dir.AlbumID3 = buildAlbumID3(ctx, *album)
-	dir.Song = slice.MapWithArg(mfs, ctx, childFromMediaFile)
+	dir.Song = slice.MapWithArg(withoutHidden(mfs), ctx, childFromMediaFile)
 	return dir
 }

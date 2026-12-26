@@ -15,6 +15,8 @@ import {
   RiAddLine,
   RiAlbumLine,
   RiDeleteBinLine,
+  RiEyeLine,
+  RiEyeOffLine,
   RiInformationLine,
   RiPlayFill,
   RiPlayList2Fill,
@@ -38,6 +40,7 @@ import { MenuEntry } from './MenuEntry'
 import { isCurrentPage, visibleOptions } from './menuOptions'
 import { useRedirect } from 'react-admin'
 import { useRightClickMenu } from './useRightClickMenu'
+import { useToggleHidden } from './useToggleHidden'
 
 const useStyles = makeStyles({
   noWrap: {
@@ -83,6 +86,7 @@ export const SongContextMenu = ({
   const [playlistsLoaded, setPlaylistsLoaded] = useState(false)
   const { permissions } = usePermissions()
   const redirect = useRedirect()
+  const [hidden, toggleHidden] = useToggleHidden(record)
   const albumPath = `/album/${record?.albumId}/show`
   const artistPath = `/artist/${record?.artistId}/show`
 
@@ -156,6 +160,13 @@ export const SongContextMenu = ({
       icon: <RiDeleteBinLine />,
       label: translate('resources.song.actions.removeFromPlaylist'),
       action: (record) => onRemoveFromPlaylist(record),
+    },
+    toggleHidden: {
+      enabled: !record?.missing,
+      group: 'collect',
+      icon: hidden ? <RiEyeLine /> : <RiEyeOffLine />,
+      label: translate(`resources.song.actions.${hidden ? 'show' : 'hide'}`),
+      action: toggleHidden,
     },
     goToAlbum: {
       enabled: Boolean(record?.albumId) && !isCurrentPage(albumPath),

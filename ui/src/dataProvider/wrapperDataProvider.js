@@ -230,6 +230,17 @@ const wrapperDataProvider = {
       body: JSON.stringify(data),
     }),
   getPlaylists: (songId) => fetchData(`${REST_URL}/song/${songId}/playlists`),
+  setSongHidden: (songId, hidden) =>
+    fetchData(`${REST_URL}/song/${songId}/hidden`, {
+      method: 'PUT',
+      body: JSON.stringify({ hidden }),
+    }),
+  getSkipSettings: () => fetchData(`${REST_URL}/skip`),
+  saveSkipSettings: (settings) =>
+    fetchData(`${REST_URL}/skip`, {
+      method: 'PUT',
+      body: JSON.stringify(settings),
+    }),
   lookupQuickConnect: (code) =>
     fetchData(`${REST_URL}/quickconnect?code=${encodeURIComponent(code)}`),
   authorizeQuickConnect: (code) =>

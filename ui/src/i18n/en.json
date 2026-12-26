@@ -41,7 +41,8 @@
         "mappedTags": "Mapped tags",
         "rawTags": "Raw tags",
         "missing": "Missing",
-        "affinity": "Fits your taste"
+        "affinity": "Fits your taste",
+        "hidden": "Hidden"
       },
       "actions": {
         "addToQueue": "Play Later",
@@ -57,7 +58,9 @@
         "goToAlbum": "Go to album",
         "goToArtist": "Go to artist",
         "removeFromQueue": "Remove from queue",
-        "removeFromPlaylist": "Remove from this playlist"
+        "removeFromPlaylist": "Remove from this playlist",
+        "hide": "Hide song",
+        "show": "Show song again"
       }
     },
     "album": {
@@ -719,7 +722,9 @@
     "shareSuccess": "URL copied to clipboard: %{url}",
     "shareFailure": "Error copying URL %{url} to clipboard",
     "downloadDialogTitle": "Download %{resource} '%{name}' (%{size})",
-    "downloadOriginalFormat": "Download in original format"
+    "downloadOriginalFormat": "Download in original format",
+    "songHidden": "\"%{name}\" is hidden and will not play by itself",
+    "songShown": "\"%{name}\" is shown again"
   },
   "menu": {
     "library": "Library",
@@ -787,7 +792,14 @@
     "managePlaylists": "All playlists",
     "randomSongs": "All songs in random order",
     "favouriteSongs": "Favourite songs",
-    "randomAlbums": "Random albums"
+    "randomAlbums": "Random albums",
+    "skip": {
+      "shorterThan": "Skip short songs",
+      "off": "Off",
+      "seconds": "Shorter than %{seconds} seconds",
+      "hideOneStar": "Hide songs with 1 star",
+      "hideOneStarHint": "Also works for songs you rate in other apps"
+    }
   },
   "player": {
     "playListsText": "Play Queue",

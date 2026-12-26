@@ -122,6 +122,17 @@ var _ = Describe("PlaylistRepository - Smart Playlists", func() {
 		Expect(spy.statements[idx].query).NotTo(ContainSubstring("JOIN annotation"))
 	})
 
+	It("leaves out songs the owner hid", func() {
+		tracks := newSQLStore(testDB()).MediaFile()
+		rules := &criteria.Criteria{Expression: criteria.Is{"id": []string{songRadioactivity.ID, songComeTogether.ID}}, Sort: "id"}
+		Expect(trackIDsOf(rules)).To(ConsistOf(songRadioactivity.ID, songComeTogether.ID))
+		Expect(tracks.SetHidden(ctx, true, songRadioactivity.ID)).To(Succeed())
+		DeferCleanup(func() {
+			_, _ = testDB().ExecContext(ctx, "update annotation set hidden = null")
+		})
+		Expect(trackIDsOf(rules)).To(ConsistOf(songComeTogether.ID))
+	})
+
 	It("keeps the owner's rating when only the playlist sort needs annotations", func() {
 		tracks := newSQLStore(testDB()).MediaFile()
 		Expect(tracks.SetRating(ctx, 5, songRadioactivity.ID)).To(Succeed())

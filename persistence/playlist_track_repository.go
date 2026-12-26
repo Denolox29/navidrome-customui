@@ -63,7 +63,7 @@ func (r *playlistTrackRepository) Count(ctx context.Context, options ...rest.Que
 
 func (r *playlistTrackRepository) Read(ctx context.Context, id string) (*model.PlaylistTrack, error) {
 	userID := loggedUser(ctx).ID
-	sel := r.newSelect(ctx).
+	sel := withSkipped(r.newSelect(ctx), "f", userID).
 		LeftJoin("annotation on ("+
 			"annotation.item_id = media_file_id"+
 			" AND annotation.item_type = 'media_file'"+

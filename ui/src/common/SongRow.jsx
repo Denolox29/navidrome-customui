@@ -2,6 +2,7 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import { useSelector } from 'react-redux'
 import { Typography } from '@material-ui/core'
+import clsx from 'clsx'
 import { makeStyles } from '@material-ui/core/styles'
 import { CoverThumb } from './CoverThumb'
 import { SongContextMenu } from './SongContextMenu'
@@ -30,6 +31,7 @@ const useStyles = makeStyles((theme) => ({
     textAlign: 'left',
     cursor: 'pointer',
   },
+  hidden: { opacity: 0.45 },
   text: { minWidth: 0 },
   lead: { fontVariantNumeric: 'tabular-nums' },
 }))
@@ -49,7 +51,7 @@ export const SongRow = ({
     (state) => state.admin.resources.song?.data[song.id] || song,
   )
   return (
-    <li className={classes.row}>
+    <li className={clsx(classes.row, record.hidden && classes.hidden)}>
       <Typography
         variant="body2"
         color="textSecondary"

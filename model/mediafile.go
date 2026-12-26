@@ -100,6 +100,9 @@ type MediaFile struct {
 	Tags         Tags         `db:"tags" json:"tags,omitempty" hash:"ignore"`       // Imported tags, without the main ones that are not album-level
 	Participants Participants `db:"participants" json:"participants" hash:"ignore"` // All artists that participated in this track
 
+	Hidden  bool `db:",readonly" json:"hidden,omitempty" hash:"ignore"`  // The user hid this song
+	Skipped bool `db:",readonly" json:"skipped,omitempty" hash:"ignore"` // Hidden, or too short for the user's settings
+
 	Missing   bool      `db:"missing" json:"missing" hash:"ignore"`               // If the file is not found in the library's FS
 	BirthTime time.Time `db:"birth_time,noupdate" json:"birthTime" hash:"ignore"` // Time of file creation (btime)
 	CreatedAt time.Time `db:"created_at,noupdate" json:"createdAt" hash:"ignore"` // Time this entry was created in the DB
@@ -522,7 +525,7 @@ type MediaFileRepository interface {
 	GetWithParticipants(ctx context.Context, id string) (*MediaFile, error)
 	GetAll(ctx context.Context, options ...QueryOptions) (MediaFiles, error)
 	// GetRandom returns up to options.Max media files in random order, applying the same
-	// filters as GetAll. Sort/Order are ignored.
+	// filters as GetAll. Sort/Order are ignored. Songs the user skips are left out.
 	GetRandom(ctx context.Context, options ...QueryOptions) (MediaFiles, error)
 	GetAllByTags(ctx context.Context, tag TagName, values []string, options ...QueryOptions) (MediaFiles, error)
 	// MatchesCriteria reports whether the media file matches the criteria's rule
@@ -551,6 +554,8 @@ type MediaFileRepository interface {
 	FindRecentFilesByProperties(ctx context.Context, missing MediaFile, since time.Time) (MediaFiles, error)
 
 	AnnotatedRepository
+	// SetHidden keeps a song from playing by itself for the logged user, or allows it again.
+	SetHidden(ctx context.Context, hidden bool, id string) error
 	BookmarkableRepository
 	SearchableRepository[MediaFiles]
 }

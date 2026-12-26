@@ -41,7 +41,8 @@
         "disc": "Disc %{discNumber}",
         "albumGain": "Album Gain",
         "trackGain": "Titel Gain",
-        "affinity": "Passt zu dir"
+        "affinity": "Passt zu dir",
+        "hidden": "Ausgeblendet"
       },
       "actions": {
         "addToQueue": "In die Warteschlange",
@@ -57,7 +58,9 @@
         "goToAlbum": "Zum Album",
         "goToArtist": "Zum Künstler",
         "removeFromQueue": "Aus der Warteschlange entfernen",
-        "removeFromPlaylist": "Aus dieser Playlist entfernen"
+        "removeFromPlaylist": "Aus dieser Playlist entfernen",
+        "hide": "Ausblenden",
+        "show": "Wieder einblenden"
       }
     },
     "album": {
@@ -717,7 +720,9 @@
     "metadataRefreshStarted": "Aktualisiert Metadaten im Hintergrund",
     "quickConnectApproved": "%{app} auf %{device} ist jetzt eingeloggt",
     "quickConnectInvalidCode": "Code ungültig oder abgelaufen",
-    "quickConnectError": "Code nicht akzeptiert"
+    "quickConnectError": "Code nicht akzeptiert",
+    "songHidden": "„%{name}“ ist ausgeblendet und wird nicht mehr automatisch gespielt",
+    "songShown": "„%{name}“ wird wieder angezeigt"
   },
   "menu": {
     "library": "Bibliothek",
@@ -785,7 +790,14 @@
     "managePlaylists": "Alle Playlists",
     "randomSongs": "Alle Lieder zufällig sortiert",
     "favouriteSongs": "Lieblingslieder",
-    "randomAlbums": "Zufällige Alben"
+    "randomAlbums": "Zufällige Alben",
+    "skip": {
+      "shorterThan": "Kurze Titel überspringen",
+      "off": "Aus",
+      "seconds": "Unter %{seconds} Sekunden",
+      "hideOneStar": "Lieder mit 1 Stern ausblenden",
+      "hideOneStarHint": "Gilt auch für Lieder, die du in anderen Apps bewertest"
+    }
   },
   "player": {
     "playListsText": "Warteschlange",

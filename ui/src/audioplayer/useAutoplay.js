@@ -23,7 +23,7 @@ const randomSongs = (dataProvider, perPage) =>
     .getList('song', {
       pagination: { page: 1, perPage },
       sort: { field: 'random', order: 'ASC' },
-      filter: { missing: false },
+      filter: { missing: false, hidden: false },
     })
     .then(({ data }) => data)
 

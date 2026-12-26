@@ -30,8 +30,20 @@ export const filterSongs = (data, ids) => {
       }, {})
 }
 
-export const addTracks = (data, ids) => {
+// Leaves out the songs the user hid and the ones that are too short, unless the user picked them:
+// the song with selectedId, or songs that would leave nothing else to play.
+const playableSongs = (data, ids, selectedId) => {
   const songs = filterSongs(data, ids)
+  const playable = Object.fromEntries(
+    Object.entries(songs).filter(
+      ([id, song]) => !song.skipped || id === selectedId,
+    ),
+  )
+  return Object.keys(playable).length ? playable : songs
+}
+
+export const addTracks = (data, ids) => {
+  const songs = playableSongs(data, ids)
   return {
     type: PLAYER_ADD_TRACKS,
     data: songs,
@@ -39,7 +51,7 @@ export const addTracks = (data, ids) => {
 }
 
 export const playNext = (data, ids) => {
-  const songs = filterSongs(data, ids)
+  const songs = playableSongs(data, ids)
   return {
     type: PLAYER_PLAY_NEXT,
     data: songs,
@@ -60,7 +72,7 @@ export const shuffle = (data) => {
 }
 
 export const shuffleTracks = (data, ids) => {
-  const songs = filterSongs(data, ids)
+  const songs = playableSongs(data, ids)
   const shuffled = shuffle(songs)
   const firstId = Object.keys(shuffled)[0]
   return {
@@ -71,7 +83,7 @@ export const shuffleTracks = (data, ids) => {
 }
 
 export const playTracks = (data, ids, selectedId) => {
-  const songs = filterSongs(data, ids)
+  const songs = playableSongs(data, ids, selectedId)
   return {
     type: PLAYER_PLAY_TRACKS,
     id: selectedId || Object.keys(songs)[0],

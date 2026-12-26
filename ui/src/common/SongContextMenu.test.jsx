@@ -19,9 +19,15 @@ vi.mock('../config', () => ({
 }))
 
 const mockDispatch = vi.fn()
-vi.mock('react-redux', () => ({ useDispatch: () => mockDispatch }))
+vi.mock('react-redux', () => ({
+  useDispatch: () => mockDispatch,
+  useSelector: (selector) => selector({}),
+}))
 
 const getPlaylistsMock = vi.fn()
+const setSongHidden = vi.fn().mockResolvedValue({ data: {} })
+const getOne = vi.fn().mockResolvedValue({ data: {} })
+const mockRefresh = vi.fn()
 const mockNotify = vi.fn()
 
 vi.mock('react-admin', async (importOriginal) => {
@@ -29,11 +35,14 @@ vi.mock('react-admin', async (importOriginal) => {
   return {
     ...actual,
     useNotify: () => mockNotify,
+    useRefresh: () => mockRefresh,
     useRedirect: () => (url) => {
       window.location.hash = `#${url}`
     },
     useDataProvider: () => ({
       getPlaylists: getPlaylistsMock,
+      setSongHidden,
+      getOne,
       inspect: vi.fn().mockResolvedValue({
         data: { rawTags: {} },
       }),
@@ -102,6 +111,25 @@ describe('SongContextMenu', () => {
     fireEvent.click(document.body)
 
     expect(mockOnClick).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [undefined, 'hide', true],
+    [true, 'show', false],
+  ])('toggles a song with hidden=%s', async (hidden, entry, next) => {
+    render(
+      <TestContext>
+        <SongContextMenu
+          record={{ id: '3', mediaFileId: 's9', hidden }}
+          resource="playlistTrack"
+        />
+      </TestContext>,
+    )
+    fireEvent.click(screen.getAllByRole('button').at(-1))
+    fireEvent.click(await screen.findByText(`resources.song.actions.${entry}`))
+    await waitFor(() => expect(mockRefresh).toHaveBeenCalled())
+    expect(setSongHidden).toHaveBeenCalledWith('s9', next)
+    expect(getOne).toHaveBeenCalledWith('song', { id: 's9' })
   })
 
   it('hides "Show in Playlist" when the song is in none', async () => {

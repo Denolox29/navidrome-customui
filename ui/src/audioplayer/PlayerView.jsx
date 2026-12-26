@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslate } from 'react-admin'
+import { useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
 import {
   Dialog,
@@ -324,6 +325,17 @@ const PlayerView = ({
       root.style.paddingRight = ''
     }
   }, [sidePanel, hasRoom])
+
+  // A song that gets hidden leaves the queue. One that was hidden before was picked by hand and stays.
+  const hiddenKey = useSelector((state) => {
+    const songs = state.admin.resources.song?.data
+    return queue.find(
+      (t) => t.song && !t.song.hidden && songs?.[t.trackId]?.hidden,
+    )?.__PLAYER_KEY__
+  })
+  useEffect(() => {
+    if (hiddenKey) engine.removeTrack(hiddenKey)
+  }, [engine, hiddenKey])
 
   const { song = {}, trackId, isRadio, cover } = track
 

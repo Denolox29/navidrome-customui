@@ -13,7 +13,7 @@ export const loadTopSongs = async (dataProvider, artist) => {
     dataProvider.getList('song', {
       pagination: { page: 1, perPage: TOP_SONGS },
       sort: { field: 'play_count', order: 'DESC' },
-      filter: { artists_id: artist.id, missing: false },
+      filter: { artists_id: artist.id, missing: false, hidden: false },
     }),
   ])
   const ids = [

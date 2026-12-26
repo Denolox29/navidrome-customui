@@ -118,6 +118,7 @@ var mediaFileRestFilters = sync.OnceValue(func() map[string]filterFunc {
 		"title":      fullTextFilter("media_file", "mbz_recording_id", "mbz_release_track_id"),
 		"starred":    annotationBoolFilter("starred"),
 		"has_rating": annotationBoolFilter("rating"),
+		"hidden":     hiddenFilter,
 		"genre_id":   genreFilter(SongFilters),
 		"missing":    booleanFilter,
 		"artists_id": mediaFileArtistFilter,
@@ -198,6 +199,9 @@ func (r *mediaFileRepository) withMediaFileColumns(ctx context.Context, sq Selec
 	sq = sq.Columns("media_file.*", "library.path as library_path", "library.name as library_name").
 		LeftJoin("library on media_file.library_id = library.id")
 	sq = r.withAnnotation(ctx, sq, "media_file.id")
+	if userID := loggedUser(ctx).ID; userID != invalidUserId {
+		sq = withSkipped(sq, "media_file", userID)
+	}
 	return r.withBookmark(ctx, sq, "media_file.id")
 }
 
@@ -272,7 +276,7 @@ func (r *mediaFileRepository) GetRandom(ctx context.Context, options ...model.Qu
 
 	rowidQuery := Select("media_file.rowid").From(r.tableName)
 	rowidQuery = r.applyFilters(rowidQuery, model.QueryOptions{Filters: opt.Filters})
-	rowidQuery = r.applyLibraryFilter(ctx, rowidQuery)
+	rowidQuery = r.applyLibraryFilter(ctx, rowidQuery).Where(notSkipped(loggedUser(ctx).ID))
 	rowidQuery = rowidQuery.OrderBy("random()")
 	if opt.Max > 0 {
 		rowidQuery = rowidQuery.Limit(uint64(opt.Max))

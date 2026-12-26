@@ -29,7 +29,8 @@ export const BatchPlayButton = ({
       .then((response) => {
         // Add tracks to a map for easy lookup by ID, needed for the next step
         const tracks = response.data.reduce(
-          (acc, cur) => ({ ...acc, [cur.id]: cur }),
+          // Songs picked by hand also play when they are hidden or short
+          (acc, cur) => ({ ...acc, [cur.id]: { ...cur, skipped: false } }),
           {},
         )
         // Add the tracks to the queue in the selection order

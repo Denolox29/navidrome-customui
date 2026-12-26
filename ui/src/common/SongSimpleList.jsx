@@ -22,6 +22,7 @@ const useStyles = makeStyles(
     listItem: {
       padding: '10px',
     },
+    hidden: { opacity: 0.45 },
     cover: { display: 'flex', marginRight: 12 },
     title: {
       paddingRight: '10px',
@@ -74,6 +75,7 @@ export const SongSimpleList = ({
             data[id] && (
               <span
                 key={id}
+                className={data[id].hidden ? classes.hidden : undefined}
                 onClick={() =>
                   !data[id].missing && dispatch(playTracks(data, ids, id))
                 }

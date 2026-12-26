@@ -2,6 +2,12 @@ package model
 
 import "context"
 
+// Keys of the songs a user does not want to hear
+const (
+	PropSkipShorterThan = "SkipShorterThan" // Seconds
+	PropHideOneStar     = "HideOneStar"
+)
+
 type UserPropsRepository interface {
 	Put(ctx context.Context, userId, key string, value string) error
 	Get(ctx context.Context, userId, key string) (string, error)

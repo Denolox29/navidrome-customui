@@ -99,8 +99,14 @@ func (e *provider) mixFromAgent(ctx context.Context, count int, fetch func() ([]
 		if err != nil {
 			return nil, err
 		}
+		matched = withoutSkipped(matched)
 	}
 	return topUp(ctx, matched, count, fallbacks...)
+}
+
+// withoutSkipped drops the songs the user does not want to hear.
+func withoutSkipped(mfs model.MediaFiles) model.MediaFiles {
+	return slice.Filter(mfs, func(mf model.MediaFile) bool { return !mf.Skipped })
 }
 
 // topUp draws on each source in turn until the mix holds count distinct tracks.
@@ -163,7 +169,7 @@ func (e *provider) seedMix(ctx context.Context, count int, sample func() (model.
 	if err != nil {
 		return nil, err
 	}
-	matched = dedupByID(matched)
+	matched = dedupByID(withoutSkipped(matched))
 	if len(matched) == 0 {
 		matched = seeds
 	}

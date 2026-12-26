@@ -387,6 +387,7 @@ func (e *provider) getMatchingTopSongs(ctx context.Context, agent agents.ArtistT
 	if err != nil {
 		return nil, err
 	}
+	mfs = withoutSkipped(mfs)
 
 	if len(mfs) == 0 {
 		log.Debug(ctx, "No matching top songs found", "name", artistName)

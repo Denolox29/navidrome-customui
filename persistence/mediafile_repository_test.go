@@ -428,6 +428,85 @@ var _ = Describe("MediaRepository", func() {
 		})
 	})
 
+	Describe("Skipped songs", func() {
+		var props model.UserPropsRepository
+		user := model.User{ID: "userid"}
+
+		BeforeEach(func() {
+			props = newUserPropsRepository(testDB())
+			DeferCleanup(func() {
+				_ = props.Delete(ctx, user.ID, model.PropHideOneStar)
+				_ = props.Delete(ctx, user.ID, model.PropSkipShorterThan)
+				_, _ = testDB().ExecContext(ctx, "update annotation set hidden = null")
+			})
+		})
+
+		random := func() []string {
+			mfs, err := mr.GetRandom(ctx)
+			Expect(err).ToNot(HaveOccurred())
+			return slice.Map(mfs, func(mf model.MediaFile) string { return mf.ID })
+		}
+		get := func(id string) *model.MediaFile {
+			mf, err := mr.Get(ctx, id)
+			Expect(err).ToNot(HaveOccurred())
+			return mf
+		}
+		listed := func(hidden string) []string {
+			mfs, err := mr.ReadAll(ctx, rest.QueryOptions{Filters: map[string]any{"hidden": hidden}})
+			Expect(err).ToNot(HaveOccurred())
+			return slice.Map(mfs, func(mf model.MediaFile) string { return mf.ID })
+		}
+
+		It("leaves a hidden song out until it is shown again", func() {
+			id := songDayInALife.ID
+			Expect(random()).To(ContainElement(id))
+
+			Expect(mr.SetHidden(ctx, true, id)).To(Succeed())
+			Expect(random()).ToNot(ContainElement(id))
+			Expect(get(id).Hidden).To(BeTrue())
+			Expect(get(id).Skipped).To(BeTrue())
+			Expect(listed("true")).To(ConsistOf(id))
+			Expect(listed("false")).ToNot(ContainElement(id))
+
+			Expect(mr.SetHidden(ctx, false, id)).To(Succeed())
+			Expect(random()).To(ContainElement(id))
+			Expect(get(id).Hidden).To(BeFalse())
+			Expect(listed("true")).To(BeEmpty())
+		})
+
+		It("hides songs with one star only when the user wants it", func() {
+			id := songDayInALife.ID
+			before := get(id).Rating
+			DeferCleanup(func() { Expect(mr.SetRating(ctx, before, id)).To(Succeed()) })
+			Expect(mr.SetRating(ctx, 1, id)).To(Succeed())
+			Expect(get(id).Hidden).To(BeFalse())
+
+			Expect(props.Put(ctx, user.ID, model.PropHideOneStar, "true")).To(Succeed())
+			Expect(get(id).Hidden).To(BeTrue())
+			Expect(random()).ToNot(ContainElement(id))
+
+			// Shown on purpose, until the user rates it again
+			Expect(mr.SetHidden(ctx, false, id)).To(Succeed())
+			Expect(get(id).Hidden).To(BeFalse())
+			Expect(mr.SetRating(ctx, 1, id)).To(Succeed())
+			Expect(get(id).Hidden).To(BeTrue())
+		})
+
+		It("skips short songs without hiding them", func() {
+			short := model.MediaFile{ID: "short-intro", LibraryID: 1, Path: "short-intro.mp3", Title: "Intro", Duration: 15}
+			Expect(mr.Put(ctx, &short)).To(Succeed())
+			DeferCleanup(func() { Expect(mr.Delete(ctx, short.ID)).To(Succeed()) })
+			Expect(random()).To(ContainElement(short.ID))
+
+			Expect(props.Put(ctx, user.ID, model.PropSkipShorterThan, "15")).To(Succeed())
+			Expect(random()).To(ContainElement(short.ID))
+			Expect(props.Put(ctx, user.ID, model.PropSkipShorterThan, "16")).To(Succeed())
+			Expect(random()).ToNot(ContainElement(short.ID))
+			Expect(get(short.ID).Skipped).To(BeTrue())
+			Expect(get(short.ID).Hidden).To(BeFalse())
+		})
+	})
+
 	Describe("GetRandom", func() {
 		It("returns the requested number of distinct, fully-hydrated media files", func() {
 			results, err := mr.GetRandom(ctx, model.QueryOptions{Max: 5})

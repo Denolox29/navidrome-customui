@@ -64,6 +64,7 @@ const useStyles = makeStyles({
     cursor: 'inherit',
     opacity: 0.3,
   },
+  hiddenRow: { opacity: 0.45 },
   headerStyle: {
     '& thead': {
       boxShadow: '0px 3px 3px rgba(0, 0, 0, 0.15)',
@@ -232,6 +233,7 @@ export const SongDatagridRow = ({
     className,
     classes.row,
     record.missing && classes.missingRow,
+    record.hidden && classes.hiddenRow,
   )
   const childCount = fields.length
   return (
