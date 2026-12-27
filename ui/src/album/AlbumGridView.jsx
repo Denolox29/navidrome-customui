@@ -168,6 +168,8 @@ export const AlbumGridTile = ({ showArtist, record, basePath, ...props }) => {
       <Link
         className={classes.link}
         to={linkToRecord(basePath, record.id, 'show')}
+        // Firefox would drag the link instead of the cover inside it
+        draggable={false}
       >
         <Cover record={record} />
         <GridListTileBar

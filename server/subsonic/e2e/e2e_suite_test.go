@@ -17,6 +17,7 @@ import (
 	"github.com/navidrome/navidrome/conf"
 	"github.com/navidrome/navidrome/conf/configtest"
 	"github.com/navidrome/navidrome/core"
+	"github.com/navidrome/navidrome/core/agents"
 	"github.com/navidrome/navidrome/core/artwork"
 	"github.com/navidrome/navidrome/core/auth"
 	"github.com/navidrome/navidrome/core/external"
@@ -372,6 +373,10 @@ func (n noopProvider) SimilarSongs(context.Context, string, int) (model.MediaFil
 }
 
 func (n noopProvider) TopSongs(context.Context, string, string, int) (model.MediaFiles, error) {
+	return nil, nil
+}
+
+func (n noopProvider) MissingTopSongs(context.Context, string, int) ([]agents.Song, error) {
 	return nil, nil
 }
 

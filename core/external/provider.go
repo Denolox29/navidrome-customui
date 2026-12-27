@@ -36,6 +36,7 @@ type Provider interface {
 	UpdateArtistInfo(ctx context.Context, id string, count int, includeNotPresent bool) (*model.Artist, error)
 	SimilarSongs(ctx context.Context, id string, count int) (model.MediaFiles, error)
 	TopSongs(ctx context.Context, artist, artistId string, count int) (model.MediaFiles, error)
+	MissingTopSongs(ctx context.Context, artistID string, count int) ([]agents.Song, error)
 	RefreshInfo(ctx context.Context, kind model.Kind, id string) error
 }
 

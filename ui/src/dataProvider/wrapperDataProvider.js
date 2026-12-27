@@ -224,12 +224,9 @@ const wrapperDataProvider = {
     }
     return dataProvider.deleteMany(r, p)
   },
-  addToPlaylist: (playlistId, data) =>
-    fetchData(`${REST_URL}/playlist/${playlistId}/tracks`, {
-      method: 'POST',
-      body: JSON.stringify(data),
-    }),
   getPlaylists: (songId) => fetchData(`${REST_URL}/song/${songId}/playlists`),
+  getMissingSongs: (artistId) =>
+    fetchData(`${REST_URL}/artist/${artistId}/missingSongs`),
   setSongHidden: (songId, hidden) =>
     fetchData(`${REST_URL}/song/${songId}/hidden`, {
       method: 'PUT',

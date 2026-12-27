@@ -148,6 +148,9 @@
         "topSongs": "Top Songs",
         "shuffle": "Shuffle",
         "radio": "Radio"
+      },
+      "message": {
+        "notInLibrary": "Popular, but not in your library"
       }
     },
     "user": {

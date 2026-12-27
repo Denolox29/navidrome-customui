@@ -27,7 +27,11 @@ import {
 } from '../common'
 import CreatePlaylistDialog from '../playlist/CreatePlaylistDialog'
 import { DraggableTypes } from '../consts'
-import { setSidebarPlaylistsOnlyFavourites } from '../actions'
+import {
+  openAddToPlaylist,
+  setSidebarPlaylistsOnlyFavourites,
+} from '../actions'
+import { droppedSongIds } from './droppedSongIds'
 import config from '../config'
 
 const useStyles = makeStyles((theme) => ({
@@ -41,22 +45,20 @@ const useStyles = makeStyles((theme) => ({
 const PlaylistMenuItemLink = ({ pls, sidebarIsOpen }) => {
   const dataProvider = useDataProvider()
   const notify = useNotify()
+  const dispatch = useDispatch()
 
   const classes = useStyles()
   const [{ isOver }, dropRef] = useDrop(() => ({
     collect: (monitor) => ({ isOver: monitor.isOver() && monitor.canDrop() }),
     accept: canChangeTracks(pls) ? DraggableTypes.ALL : [],
-    drop: (item) =>
-      dataProvider
-        .addToPlaylist(pls.id, item)
-        .then((res) => {
-          notify('message.songsAddedToPlaylist', 'info', {
-            smart_count: res.data?.added,
-          })
-        })
-        .catch(() => {
-          notify('ra.page.error', 'warning')
-        }),
+    // Not returned: react-dnd only takes plain objects as the drop result
+    drop: (item) => {
+      droppedSongIds(dataProvider, item)
+        .then((selectedIds) =>
+          dispatch(openAddToPlaylist({ selectedIds, target: pls })),
+        )
+        .catch(() => notify('ra.page.error', 'warning'))
+    },
   }))
 
   return (

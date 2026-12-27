@@ -10,8 +10,11 @@ import (
 	"github.com/deluan/rest"
 	"github.com/go-chi/chi/v5"
 	"github.com/navidrome/navidrome/consts"
+	"github.com/navidrome/navidrome/core/agents"
+	"github.com/navidrome/navidrome/log"
 	"github.com/navidrome/navidrome/model"
 	"github.com/navidrome/navidrome/server"
+	"github.com/navidrome/navidrome/utils/slice"
 )
 
 func (api *Router) addArtistRoute(r chi.Router) {
@@ -21,10 +24,36 @@ func (api *Router) addArtistRoute(r chi.Router) {
 		r.Route("/{id}", func(r chi.Router) {
 			r.Use(server.URLParamsMiddleware)
 			r.Get("/", rest.Get(repo))
+			r.Get("/missingSongs", api.getMissingSongs())
 			r.Post("/image", api.uploadArtistImage())
 			r.Delete("/image", api.deleteArtistImage())
 		})
 	})
+}
+
+const maxMissingSongs = 5
+
+type missingSong struct {
+	Title    string `json:"title"`
+	Album    string `json:"album"`
+	CoverURL string `json:"coverUrl,omitempty"`
+}
+
+// getMissingSongs lists popular songs of the artist that the library does not have.
+func (api *Router) getMissingSongs() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+		id := chi.URLParam(r, "id")
+		songs, err := api.provider.MissingTopSongs(ctx, id, maxMissingSongs)
+		if err != nil {
+			log.Warn(ctx, "Error getting popular songs that are not in the library", "artistId", id, err)
+			http.Error(w, http.StatusText(http.StatusBadGateway), http.StatusBadGateway)
+			return
+		}
+		_ = rest.RespondWithJSON(w, http.StatusOK, slice.Map(songs, func(s agents.Song) missingSong {
+			return missingSong{Title: s.Name, Album: s.Album, CoverURL: s.CoverURL}
+		}))
+	}
 }
 
 func (api *Router) uploadArtistImage() http.HandlerFunc {

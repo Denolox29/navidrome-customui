@@ -148,6 +148,9 @@
         "shuffle": "Zufallswiedergabe",
         "radio": "Radio",
         "topSongs": "Beliebteste Titel"
+      },
+      "message": {
+        "notInLibrary": "Beliebt, aber nicht in deiner Bibliothek"
       }
     },
     "user": {

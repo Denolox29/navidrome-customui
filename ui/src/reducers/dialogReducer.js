@@ -64,6 +64,7 @@ export const addToPlaylistDialogReducer = (
         open: true,
         selectedIds: payload.selectedIds,
         onSuccess: payload.onSuccess,
+        target: payload.target,
       }
     case ADD_TO_PLAYLIST_CLOSE:
       return { ...previousState, open: false, onSuccess: undefined }

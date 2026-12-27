@@ -1,11 +1,13 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import { useSelector } from 'react-redux'
+import { useDrag } from 'react-dnd'
 import { Typography } from '@material-ui/core'
 import clsx from 'clsx'
 import { makeStyles } from '@material-ui/core/styles'
 import { CoverThumb } from './CoverThumb'
 import { SongContextMenu } from './SongContextMenu'
+import { DraggableTypes } from '../consts'
 
 const useStyles = makeStyles((theme) => ({
   row: {
@@ -50,8 +52,19 @@ export const SongRow = ({
   const record = useSelector(
     (state) => state.admin.resources.song?.data[song.id] || song,
   )
+  const [, dragSongRef] = useDrag(
+    () => ({
+      type: DraggableTypes.SONG,
+      item: { ids: [song.id] },
+      options: { dropEffect: 'copy' },
+    }),
+    [song.id],
+  )
   return (
-    <li className={clsx(classes.row, record.hidden && classes.hidden)}>
+    <li
+      ref={dragSongRef}
+      className={clsx(classes.row, record.hidden && classes.hidden)}
+    >
       <Typography
         variant="body2"
         color="textSecondary"

@@ -29,10 +29,12 @@ export const closeShareMenu = () => ({
   type: SHARE_MENU_CLOSE,
 })
 
-export const openAddToPlaylist = ({ selectedIds, onSuccess }) => ({
+// With a `target` playlist the songs are added at once, without the list to pick from
+export const openAddToPlaylist = ({ selectedIds, onSuccess, target }) => ({
   type: ADD_TO_PLAYLIST_OPEN,
   selectedIds,
   onSuccess,
+  target,
 })
 
 export const closeAddToPlaylist = () => ({

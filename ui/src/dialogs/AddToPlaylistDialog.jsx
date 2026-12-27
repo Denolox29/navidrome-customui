@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   useDataProvider,
@@ -33,7 +33,7 @@ const useStyles = makeStyles({
 // One click on a playlist adds the songs. It asks only when some of them are already there.
 export const AddToPlaylistDialog = () => {
   const classes = useStyles()
-  const { open, selectedIds, onSuccess, duplicateSong, duplicateIds } =
+  const { open, target, selectedIds, onSuccess, duplicateSong, duplicateIds } =
     useSelector((state) => state.addToPlaylistDialog)
   const dispatch = useDispatch()
   const translate = useTranslate()
@@ -49,56 +49,65 @@ export const AddToPlaylistDialog = () => {
     dispatch(closeAddToPlaylist())
   }
 
-  const add = async (target, ids) => {
+  const add = async (pls, ids) => {
     if (ids.length) {
       await dataProvider.create('playlistTrack', {
         data: { ids },
-        filter: { playlist_id: target.id },
+        filter: { playlist_id: pls.id },
       })
     }
     notify('message.songsAddedToPlaylist', {
       messageArgs: { smart_count: ids.length },
     })
     handleClose()
-    onSuccess && onSuccess(target, ids.length)
+    onSuccess && onSuccess(pls, ids.length)
     refresh()
   }
 
-  // Keeps the dialog open on an error, so the choice can be repeated
+  // Keeps the dialog open on an error, so the choice can be repeated. Dropped songs have no choice.
   const run = async (action) => {
     setBusy(true)
     try {
       await action()
     } catch (e) {
       notify('ra.page.error', { type: 'warning' })
+      if (target) handleClose()
     } finally {
       setBusy(false)
     }
   }
 
-  const handleSelect = (target) =>
+  const handleSelect = (pls) =>
     run(async () => {
-      if (!target.id) {
+      if (!pls.id) {
         const { data } = await dataProvider.create('playlist', {
-          data: { name: target.name },
+          data: { name: pls.name },
         })
         return add(data, selectedIds)
       }
-      const { data } = await directDataProvider.getPlaylistTracks(target.id)
+      const { data } = await directDataProvider.getPlaylistTracks(pls.id)
       const existing = new Set((data || []).map((track) => track.mediaFileId))
       const duplicates = selectedIds.filter((id) => existing.has(id))
       if (duplicates.length) {
-        setPlaylist(target)
+        setPlaylist(pls)
         dispatch(openDuplicateSongWarning(duplicates))
         return undefined
       }
-      return add(target, selectedIds)
+      return add(pls, selectedIds)
     })
+
+  useEffect(() => {
+    if (open && target) handleSelect(target)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, target, selectedIds])
+
+  const handleCancelDuplicates = () =>
+    target ? handleClose() : dispatch(closeDuplicateSongDialog())
 
   return (
     <>
       <Dialog
-        open={open}
+        open={open && !target}
         onClose={handleClose}
         aria-labelledby="form-dialog-new-playlist"
         fullWidth={true}
@@ -116,7 +125,7 @@ export const AddToPlaylistDialog = () => {
       </Dialog>
       <DuplicateSongDialog
         open={duplicateSong}
-        handleClickClose={() => dispatch(closeDuplicateSongDialog())}
+        handleClickClose={handleCancelDuplicates}
         handleSubmit={() => run(() => add(playlist, selectedIds))}
         handleSkip={() =>
           run(() =>

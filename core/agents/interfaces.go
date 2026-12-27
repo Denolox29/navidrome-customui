@@ -45,6 +45,7 @@ type Song struct {
 	Album     string
 	AlbumMBID string
 	Duration  uint32 // Duration in milliseconds, 0 means unknown
+	CoverURL  string // Small cover for songs that are not in the library, may be empty
 }
 
 // Equals reports strict whole-value equality, used to dedup identical input songs. It hashes

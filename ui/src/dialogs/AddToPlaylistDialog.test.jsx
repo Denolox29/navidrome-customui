@@ -20,7 +20,7 @@ const playlists = [
 ]
 const selectedIds = ['song-1', 'song-2']
 
-const setup = (tracks = []) => {
+const setup = (tracks = [], target) => {
   const onSuccess = vi.fn()
   const dataProvider = {
     getList: vi
@@ -40,6 +40,7 @@ const setup = (tracks = []) => {
             duplicateSong: false,
             selectedIds,
             onSuccess,
+            target,
           },
           admin: {
             resources: {
@@ -112,5 +113,34 @@ describe('AddToPlaylistDialog', () => {
     expect(dataProvider.create).not.toHaveBeenCalled()
     fireEvent.click(skip)
     await added('pl-1', ['song-2'])
+  })
+
+  describe('with songs dropped on a playlist', () => {
+    it('adds them at once, without the list of playlists', async () => {
+      const { added } = setup([], playlists[0])
+      expect(screen.queryByRole('textbox')).toBeNull()
+      await added('pl-1', selectedIds)
+    })
+
+    it('asks before it adds duplicates', async () => {
+      const { dataProvider, added } = setup(
+        [{ mediaFileId: 'song-1' }],
+        playlists[0],
+      )
+      const add = await screen.findByText('ra.action.add')
+      expect(dataProvider.create).not.toHaveBeenCalled()
+      fireEvent.click(add)
+      await added('pl-1', selectedIds)
+    })
+
+    it('adds nothing when the question is cancelled', async () => {
+      const { dataProvider } = setup([{ mediaFileId: 'song-1' }], playlists[0])
+      fireEvent.click(await screen.findByText('ra.action.cancel'))
+      await waitFor(() =>
+        expect(screen.queryByText('ra.action.skip')).toBeNull(),
+      )
+      expect(dataProvider.create).not.toHaveBeenCalled()
+      expect(screen.queryByRole('textbox')).toBeNull()
+    })
   })
 })

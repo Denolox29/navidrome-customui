@@ -21,6 +21,7 @@ import {
 } from '../common/index.js'
 import ArtistActions from './ArtistActions'
 import ArtistTopSongs from './ArtistTopSongs'
+import ArtistMissingSongs from './ArtistMissingSongs'
 import { makeStyles } from '@material-ui/core'
 
 const useStyles = makeStyles(
@@ -123,6 +124,9 @@ const ArtistShowLayout = (props) => {
         </div>
       )}
       {record && <ArtistTopSongs key={record.id} artist={record} />}
+      {record && (
+        <ArtistMissingSongs key={`missing-${record.id}`} artistId={record.id} />
+      )}
       {record && (
         <ReferenceManyField
           {...showContext}
