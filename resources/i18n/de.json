@@ -150,6 +150,7 @@
         "topSongs": "Beliebteste Titel"
       },
       "message": {
+        "features": "Features",
         "notInLibrary": "Beliebt, aber nicht in deiner Bibliothek"
       }
     },

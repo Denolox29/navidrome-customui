@@ -209,7 +209,6 @@ export const SongDatagridRow = ({
           },
         ],
       },
-      options: { dropEffect: 'copy' },
     }),
     [record],
   )
@@ -218,7 +217,6 @@ export const SongDatagridRow = ({
     () => ({
       type: DraggableTypes.SONG,
       item: { ids: [record?.mediaFileId || record?.id] },
-      options: { dropEffect: 'copy' },
     }),
     [record],
   )

@@ -64,7 +64,6 @@ const AlbumDatagridRow = (props) => {
     () => ({
       type: DraggableTypes.ALBUM,
       item: { albumIds: [record?.id] },
-      options: { dropEffect: 'copy' },
     }),
     [record],
   )

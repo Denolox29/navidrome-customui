@@ -56,7 +56,6 @@ export const SongRow = ({
     () => ({
       type: DraggableTypes.SONG,
       item: { ids: [song.id] },
-      options: { dropEffect: 'copy' },
     }),
     [song.id],
   )

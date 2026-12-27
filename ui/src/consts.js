@@ -9,6 +9,8 @@ export const AUTO_THEME_ID = 'AUTO_THEME_ID'
 
 export const AUTO_THEME_CONFIG_VALUE = 'Auto'
 
+// Do not give useDrag `options`: react-dnd drops the row when the song changes (e.g. is rated) and never
+// reconnects it. A dropEffect other than the default is also refused for the sortable rows of a playlist.
 export const DraggableTypes = {
   SONG: 'song',
   ALBUM: 'album',

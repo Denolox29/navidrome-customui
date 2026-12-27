@@ -16,7 +16,6 @@ const AudioTitle = React.memo(
       () => ({
         type: DraggableTypes.SONG,
         item: { ids: [song?.id] },
-        options: { dropEffect: 'copy' },
       }),
       [song],
     )

@@ -150,6 +150,7 @@
         "radio": "Radio"
       },
       "message": {
+        "features": "Features",
         "notInLibrary": "Popular, but not in your library"
       }
     },

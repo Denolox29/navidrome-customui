@@ -15,7 +15,7 @@ import clsx from 'clsx'
 import { useDispatch } from 'react-redux'
 import { Card, useMediaQuery } from '@material-ui/core'
 import { makeStyles } from '@material-ui/core/styles'
-import ReactDragListView from 'react-drag-listview'
+import { ReorderableList } from './ReorderableList'
 import {
   DurationField,
   SongContextMenu,
@@ -81,13 +81,6 @@ const useStyles = makeStyles(
   }),
   { name: 'RaList' },
 )
-
-const ReorderableList = ({ readOnly, children, ...rest }) => {
-  if (readOnly) {
-    return children
-  }
-  return <ReactDragListView {...rest}>{children}</ReactDragListView>
-}
 
 const PlaylistSongs = ({ playlistId, readOnly, actions, ...props }) => {
   const listContext = useListContext()

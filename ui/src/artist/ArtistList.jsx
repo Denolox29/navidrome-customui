@@ -99,7 +99,6 @@ const ArtistDatagridRow = (props) => {
     () => ({
       type: DraggableTypes.ARTIST,
       item: { artistIds: [record?.id] },
-      options: { dropEffect: 'copy' },
     }),
     [record],
   )

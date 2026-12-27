@@ -132,7 +132,6 @@ const Cover = withContentRect('bounds')(({
     () => ({
       type: DraggableTypes.ALBUM,
       item: { albumIds: [record.id] },
-      options: { dropEffect: 'copy' },
     }),
     [record],
   )

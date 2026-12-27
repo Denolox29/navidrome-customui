@@ -866,6 +866,34 @@ var _ = Describe("AlbumRepository", func() {
 		})
 	})
 
+	It("splits the albums of an artist into own ones and guest appearances", func() {
+		artist := model.Artist{ID: "guest-filter-artist", Name: "Guest", OrderArtistName: "guest"}
+		other := model.Artist{ID: "guest-filter-other", Name: "Other", OrderArtistName: "other"}
+		artistRepo := newSQLStore(testDB()).Artist()
+		DeferCleanup(func() {
+			_, _ = testDB().Exec("delete from album where id like 'guest-filter-%'")
+			_, _ = testDB().Exec("delete from artist where id like 'guest-filter-%'")
+		})
+		for _, a := range []*model.Artist{&artist, &other} {
+			Expect(artistRepo.Put(ctx, a)).To(Succeed())
+		}
+		put := func(id string, albumArtists []model.Artist, artists []model.Artist) {
+			al := &model.Album{ID: id, Name: id, LibraryID: 1, Participants: model.Participants{}}
+			al.Participants.Add(model.RoleAlbumArtist, albumArtists...)
+			al.Participants.Add(model.RoleArtist, artists...)
+			Expect(albumRepo.Put(ctx, al)).To(Succeed())
+		}
+		put("guest-filter-own", []model.Artist{artist}, []model.Artist{artist})
+		put("guest-filter-shared", []model.Artist{other, artist}, []model.Artist{artist})
+		put("guest-filter-guest", []model.Artist{other}, []model.Artist{other, artist})
+		put("guest-filter-none", []model.Artist{other}, []model.Artist{other})
+
+		guest, err := albumRepo.GetAll(ctx, model.QueryOptions{Filters: guestArtistFilter("guest_artist_id", artist.ID)})
+		Expect(err).ToNot(HaveOccurred())
+		Expect(guest).To(HaveLen(1))
+		Expect(guest[0].ID).To(Equal("guest-filter-guest"))
+	})
+
 	Describe("artistRoleFilter", func() {
 		It("works with the actual filter map", func() {
 			filters := albumRestFilters()

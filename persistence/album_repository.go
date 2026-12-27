@@ -127,6 +127,7 @@ var albumRestFilters = sync.OnceValue(func() map[string]filterFunc {
 		"name":            fullTextFilter("album", "mbz_album_id", "mbz_release_group_id"),
 		"compilation":     booleanFilter,
 		"artist_id":       artistFilter,
+		"guest_artist_id": guestArtistFilter,
 		"year":            yearFilter,
 		"recently_played": recentlyPlayedFilter,
 		"starred":         annotationBoolFilter("starred"),
@@ -166,6 +167,11 @@ func yearFilter(_ SQL, value any) Sqlizer {
 
 func artistFilter(_ SQL, value any) Sqlizer {
 	return AlbumFilters.ByArtistIDs(restValues(value), model.RoleAlbumArtist, model.RoleArtist)
+}
+
+// guestArtistFilter matches albums of others that have songs with the artist.
+func guestArtistFilter(name SQL, value any) Sqlizer {
+	return And{artistFilter(name, value), AlbumFilters.NotByArtistIDs(restValues(value), model.RoleAlbumArtist)}
 }
 
 func artistRoleFilter(name SQL, value any) Sqlizer {

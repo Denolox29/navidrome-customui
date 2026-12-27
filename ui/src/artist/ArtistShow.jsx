@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useMediaQuery, withWidth } from '@material-ui/core'
+import { Typography, useMediaQuery, withWidth } from '@material-ui/core'
 import {
   useShowController,
   ShowContextProvider,
@@ -8,6 +8,7 @@ import {
   ReferenceManyField,
   Pagination,
   Title as RaTitle,
+  useTranslate,
 } from 'react-admin'
 import subsonic from '../subsonic'
 import AlbumGridView from '../album/AlbumGridView'
@@ -42,6 +43,11 @@ const useStyles = makeStyles(
         gap: '0.5em',
         justifyContent: 'space-around',
       },
+    },
+    heading: {
+      fontSize: '1.4rem',
+      fontWeight: 700,
+      margin: theme.spacing(2, 3, 0),
     },
     actionsContainer: {
       paddingLeft: '.75rem',
@@ -87,12 +93,27 @@ export const ArtistDetails = (props) => {
   )
 }
 
+// ReferenceManyField passes the list. No heading without albums, as many artists have no guest appearances.
+const AlbumSection = ({ title, ...props }) => {
+  const classes = useStyles()
+  if (!props.ids?.length) return null
+  return (
+    <section>
+      <Typography component="h2" className={classes.heading}>
+        {title}
+      </Typography>
+      <AlbumGridView {...props} />
+    </section>
+  )
+}
+
 const ArtistShowLayout = (props) => {
   const showContext = useShowContext(props)
   const record = useRecordContext()
   const { width } = props
   const [, perPageOptions] = useAlbumsPerPage(width)
   const classes = useStyles()
+  const translate = useTranslate()
   useResourceRefresh('artist', 'album')
   useScrollRestoration(!!record?.id)
 
@@ -134,11 +155,30 @@ const ArtistShowLayout = (props) => {
           reference="album"
           target="artist_id"
           sort={{ field: 'max_year', order: 'ASC' }}
-          filter={{ artist_id: record?.id }}
+          filter={{ artist_id: record.id, role_albumartist_id: record.id }}
           perPage={perPage}
           pagination={pagination}
         >
-          <AlbumGridView {...props} />
+          <AlbumSection
+            {...props}
+            title={translate('resources.album.name', { smart_count: 2 })}
+          />
+        </ReferenceManyField>
+      )}
+      {record && (
+        <ReferenceManyField
+          {...showContext}
+          addLabel={false}
+          reference="album"
+          target="guest_artist_id"
+          sort={{ field: 'max_year', order: 'ASC' }}
+          perPage={perPage}
+          pagination={pagination}
+        >
+          <AlbumSection
+            {...props}
+            title={translate('resources.artist.message.features')}
+          />
         </ReferenceManyField>
       )}
     </>
