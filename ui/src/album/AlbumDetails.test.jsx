@@ -6,6 +6,7 @@ import { createTheme, ThemeProvider } from '@material-ui/core/styles'
 import config from '../config'
 import AlbumDetails, { Details } from './AlbumDetails'
 
+vi.mock('react-dnd', () => ({ useDrag: () => [null, () => {}] }))
 vi.mock('../subsonic', () => ({
   default: {
     getAlbumInfo: () =>

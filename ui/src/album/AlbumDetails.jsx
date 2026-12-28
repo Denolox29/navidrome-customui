@@ -36,6 +36,8 @@ import { useDateLocale } from '../i18n/useDateLocale'
 import { formatFullDate, intersperse } from '../utils'
 import AlbumExternalLinks from './AlbumExternalLinks'
 import { SafeHTML } from '../common/SafeHTML'
+import { Draggable } from '../common/Draggable'
+import { DraggableTypes } from '../consts'
 
 const useStyles = makeStyles(
   (theme) => ({
@@ -255,7 +257,9 @@ const AlbumDetails = (props) => {
   return (
     <Card className={classes.root}>
       <div className={classes.cardContents}>
-        <div
+        <Draggable
+          type={DraggableTypes.ALBUM}
+          id={record.id}
           className={clsx(
             classes.coverParent,
             !config.enableCoverAnimation && classes.noCoverAnimation,
@@ -268,7 +272,7 @@ const AlbumDetails = (props) => {
             title={record.name}
             onClick={() => setLightboxOpen(true)}
           />
-        </div>
+        </Draggable>
         <div className={classes.details}>
           <CardContent className={classes.content}>
             <Typography

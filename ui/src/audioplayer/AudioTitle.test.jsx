@@ -2,6 +2,7 @@ import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
+import { useDrag } from 'react-dnd'
 import AudioTitle from './AudioTitle'
 
 vi.mock('react-redux', () => ({
@@ -31,6 +32,12 @@ describe('<AudioTitle />', () => {
   })
 
   afterEach(() => vi.unstubAllGlobals())
+
+  it('drags the song and not its place in the playlist', () => {
+    const song = { ...baseSong, id: '7', mediaFileId: 'song-1' }
+    renderTitle(<AudioTitle audioInfo={{ trackId: 'song-1', song }} />)
+    expect(useDrag.mock.calls[0][0]().item).toEqual({ ids: ['song-1'] })
+  })
 
   it('links to playlist when playlistId is provided', () => {
     const audioInfo = { trackId: 'track-1', song: baseSong }

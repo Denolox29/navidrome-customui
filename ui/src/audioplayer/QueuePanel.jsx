@@ -9,7 +9,8 @@ import DragHandleIcon from '@material-ui/icons/DragHandle'
 import clsx from 'clsx'
 import { RiSaveLine } from 'react-icons/ri'
 import { openSaveQueueDialog } from '../actions'
-import { menuAt, SongContextMenu } from '../common'
+import { Draggable, menuAt, SongContextMenu } from '../common'
+import { DraggableTypes } from '../consts'
 import { formatDuration } from '../utils'
 import { AutoplaySelect } from './AutoplaySelect'
 
@@ -44,9 +45,9 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: alpha(theme.palette.primary.main, 0.18),
   },
   handle: { cursor: 'grab', touchAction: 'none', color: 'inherit' },
+  source: { flex: 1, minWidth: 0 },
   track: {
-    flex: 1,
-    minWidth: 0,
+    width: '100%',
     display: 'flex',
     alignItems: 'center',
     gap: theme.spacing(1.5),
@@ -144,37 +145,43 @@ const QueuePanel = ({ engine, queue, playId }) => {
               >
                 <DragHandleIcon fontSize="small" />
               </IconButton>
-              <button
-                type="button"
-                className={classes.track}
-                onClick={() => engine.audioListsPlay(id)}
+              <Draggable
+                type={DraggableTypes.SONG}
+                id={track.isRadio ? undefined : track.trackId}
+                className={classes.source}
               >
-                <img
-                  className={classes.cover}
-                  src={track.cover}
-                  alt=""
-                  loading="lazy"
-                />
-                <span className={classes.text}>
-                  <Typography component="span" display="block" noWrap>
-                    {track.name}
-                  </Typography>
-                  <Typography
-                    component="span"
-                    display="block"
-                    variant="body2"
-                    color="textSecondary"
-                    noWrap
-                  >
-                    {track.singer}
-                  </Typography>
-                </span>
-                {track.duration > 0 && (
-                  <Typography variant="body2" color="textSecondary">
-                    {formatDuration(track.duration)}
-                  </Typography>
-                )}
-              </button>
+                <button
+                  type="button"
+                  className={classes.track}
+                  onClick={() => engine.audioListsPlay(id)}
+                >
+                  <img
+                    className={classes.cover}
+                    src={track.cover}
+                    alt=""
+                    loading="lazy"
+                  />
+                  <span className={classes.text}>
+                    <Typography component="span" display="block" noWrap>
+                      {track.name}
+                    </Typography>
+                    <Typography
+                      component="span"
+                      display="block"
+                      variant="body2"
+                      color="textSecondary"
+                      noWrap
+                    >
+                      {track.singer}
+                    </Typography>
+                  </span>
+                  {track.duration > 0 && (
+                    <Typography variant="body2" color="textSecondary">
+                      {formatDuration(track.duration)}
+                    </Typography>
+                  )}
+                </button>
+              </Draggable>
               <IconButton
                 size="small"
                 color="inherit"

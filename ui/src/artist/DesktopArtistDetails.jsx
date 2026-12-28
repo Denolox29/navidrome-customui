@@ -10,6 +10,8 @@ import Lightbox from 'react-image-lightbox'
 import subsonic from '../subsonic'
 import { SafeHTML } from '../common/SafeHTML'
 import { Artwork } from '../common/Artwork'
+import { Draggable } from '../common/Draggable'
+import { DraggableTypes } from '../consts'
 
 const useStyles = makeStyles(
   (theme) => ({
@@ -88,12 +90,14 @@ const DesktopArtistDetails = ({ artistInfo, record, biography }) => {
     <div className={classes.root}>
       <Card className={classes.artistDetail}>
         <Card className={classes.artistImage}>
-          <Artwork
-            record={record}
-            className={classes.cover}
-            title={title}
-            onClick={() => setLightboxOpen(true)}
-          />
+          <Draggable type={DraggableTypes.ARTIST} id={record.id}>
+            <Artwork
+              record={record}
+              className={classes.cover}
+              title={title}
+              onClick={() => setLightboxOpen(true)}
+            />
+          </Draggable>
           <ImageUploadOverlay
             entityType="artist"
             entityId={record.id}

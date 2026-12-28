@@ -15,9 +15,11 @@ const AudioTitle = React.memo(
     const [, dragSongRef] = useDrag(
       () => ({
         type: DraggableTypes.SONG,
-        item: { ids: [song?.id] },
+        // Not song.id: for a song from a playlist that is its place in the list
+        item: { ids: [audioInfo.trackId] },
+        canDrag: !audioInfo.isRadio,
       }),
-      [song],
+      [audioInfo.trackId, audioInfo.isRadio],
     )
 
     if (!song) {

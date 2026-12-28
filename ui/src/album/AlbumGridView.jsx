@@ -12,7 +12,6 @@ import { Link } from 'react-router-dom'
 import { linkToRecord, useListContext, Loading } from 'react-admin'
 import { withContentRect } from 'react-measure'
 import { useRollChanged } from './useRollChanged'
-import { useDrag } from 'react-dnd'
 import {
   AlbumContextMenu,
   PlayButton,
@@ -23,6 +22,7 @@ import { DraggableTypes } from '../consts'
 import clsx from 'clsx'
 import { AlbumDatesField } from './AlbumDatesField.jsx'
 import { Artwork } from '../common/Artwork'
+import { Draggable } from '../common/Draggable'
 
 const useStyles = makeStyles(
   (theme) => ({
@@ -128,24 +128,15 @@ const Cover = withContentRect('bounds')(({
   // Force height to be the same as the width determined by the GridList
   // noinspection JSSuspiciousNameCombination
   const classes = useCoverStyles({ height: contentRect.bounds.width })
-  const [, dragAlbumRef] = useDrag(
-    () => ({
-      type: DraggableTypes.ALBUM,
-      item: { albumIds: [record.id] },
-    }),
-    [record],
-  )
 
   return (
     <div ref={measureRef} className={classes.coverContainer}>
-      <div ref={dragAlbumRef}>
-        <Artwork
-          record={record}
-          square
-          className={classes.cover}
-          title={record.name}
-        />
-      </div>
+      <Artwork
+        record={record}
+        square
+        className={classes.cover}
+        title={record.name}
+      />
     </div>
   )
 })
@@ -163,11 +154,15 @@ export const AlbumGridTile = ({ showArtist, record, basePath, ...props }) => {
     record.missing && classes.missingAlbum,
   )
   return (
-    <div className={computedClasses}>
+    <Draggable
+      type={DraggableTypes.ALBUM}
+      id={record.id}
+      className={computedClasses}
+    >
       <Link
         className={classes.link}
         to={linkToRecord(basePath, record.id, 'show')}
-        // Firefox would drag the link instead of the cover inside it
+        // Firefox would drag the link instead of the album
         draggable={false}
       >
         <Cover record={record} />
@@ -205,7 +200,7 @@ export const AlbumGridTile = ({ showArtist, record, basePath, ...props }) => {
       ) : (
         <AlbumDatesField record={record} className={classes.albumSubtitle} />
       )}
-    </div>
+    </Draggable>
   )
 }
 

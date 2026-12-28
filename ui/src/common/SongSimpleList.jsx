@@ -12,6 +12,8 @@ import { playTracks } from '../actions'
 import { useDispatch } from 'react-redux'
 import config from '../config'
 import { CoverThumb } from './CoverThumb'
+import { Draggable } from './Draggable'
+import { DraggableTypes } from '../consts'
 
 const useStyles = makeStyles(
   {
@@ -73,8 +75,10 @@ export const SongSimpleList = ({
         {ids.map(
           (id) =>
             data[id] && (
-              <span
+              <Draggable
                 key={id}
+                type={DraggableTypes.SONG}
+                id={id}
                 className={data[id].hidden ? classes.hidden : undefined}
                 onClick={() =>
                   !data[id].missing && dispatch(playTracks(data, ids, id))
@@ -118,7 +122,7 @@ export const SongSimpleList = ({
                     </ListItemIcon>
                   </ListItemSecondaryAction>
                 </ListItem>
-              </span>
+              </Draggable>
             ),
         )}
       </List>

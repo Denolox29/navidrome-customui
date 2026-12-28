@@ -9,7 +9,8 @@ import {
 import { Link } from 'react-router-dom'
 import { Typography, useMediaQuery } from '@material-ui/core'
 import { makeStyles } from '@material-ui/core/styles'
-import { ArtworkAvatar, SongSimpleList, Title } from '../common'
+import { ArtworkAvatar, Draggable, SongSimpleList, Title } from '../common'
+import { DraggableTypes } from '../consts'
 import AlbumShelf from '../home/AlbumShelf'
 import SearchBox from './SearchBox'
 import { useSearchText } from './useSearchText'
@@ -71,14 +72,17 @@ const Results = ({ text }) => {
           </Typography>
           <div className={classes.artists}>
             {artists.data.map((artist) => (
-              <Link
+              <Draggable
                 key={artist.id}
+                type={DraggableTypes.ARTIST}
+                id={artist.id}
+                component={Link}
                 to={`/artist/${artist.id}/show`}
                 className={classes.artist}
               >
                 <ArtworkAvatar record={artist} />
                 {artist.name}
-              </Link>
+              </Draggable>
             ))}
           </div>
         </section>

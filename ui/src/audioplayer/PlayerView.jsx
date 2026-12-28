@@ -30,6 +30,8 @@ import subsonic from '../subsonic'
 import { stopArrowKeys } from '../hotkeys'
 import { formatDuration } from '../utils'
 import AudioTitle from './AudioTitle'
+import { DraggableTypes } from '../consts'
+import { Draggable } from '../common/Draggable'
 import LyricsPanel from './LyricsPanel'
 import PlayerToolbar from './PlayerToolbar'
 import QueuePanel from './QueuePanel'
@@ -401,14 +403,19 @@ const PlayerView = ({
         {isDesktop ? (
           <>
             <div className={classes.current} onContextMenu={openMenu}>
-              <button
-                type="button"
-                className={classes.openButton}
-                title={translate('player.openText')}
-                onClick={() => setFullscreen(true)}
+              <Draggable
+                type={DraggableTypes.SONG}
+                id={isRadio ? undefined : trackId}
               >
-                <img className={classes.cover} src={cover} alt="" />
-              </button>
+                <button
+                  type="button"
+                  className={classes.openButton}
+                  title={translate('player.openText')}
+                  onClick={() => setFullscreen(true)}
+                >
+                  <img className={classes.cover} src={cover} alt="" />
+                </button>
+              </Draggable>
               <div className={classes.text}>
                 <AudioTitle audioInfo={track} />
               </div>

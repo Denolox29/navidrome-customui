@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import DesktopArtistDetails from './DesktopArtistDetails'
 
+vi.mock('react-dnd', () => ({ useDrag: () => [null, () => {}] }))
 vi.mock('../common', () => ({
   LoveButton: () => null,
   RatingField: () => null,
